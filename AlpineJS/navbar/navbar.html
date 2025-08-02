@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            http-equiv="X-UA-Compatible"
+            content="IE=edge"
+        >
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>AlpineJS Navbar</title>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs@3.10.5/dist/cdn.min.js"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+
+    <body>
+        <nav
+            class="top-0 fixed flex justify-between items-center bg-cyan-900 p-5 w-full text-[white]"
+            x-data="{ isOpen: false }"
+        >
+            <div class="brand">MR CODER</div>
+            <!-- Hamburger Icon -->
+            <button class="border-[none] bg-transparent cursor-pointer">
+                <!-- Open Icon -->
+                <svg
+                    @click="isOpen = true"
+                    :class="isOpen ? 'hidden' : 'inline-block'"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    class="w-[30px] text-white"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3.75 6.75h16.5M3.75 12H12m-8.25 5.25h16.5"
+                    />
+                </svg>
+                <!-- Close Icon -->
+                <svg
+                    @click="isOpen = false"
+                    :class="!isOpen ? 'hidden' : 'inline-block'"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    class="w-[30px] text-white"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18L18 6M6 6l12 12"
+                    />
+                </svg>
+            </button>
+            <div
+                class="top-[45%] absolute border-[none] hover:bg-[black] px-px pt-[3px] pb-0 rounded-[3px] hover:text-[white] cursor-pointer"
+                :class="isOpen ? 'inline-block' : 'hidden'"
+            >
+                <!-- Nav List -->
+                <ul class="nav-list">
+                    <li class="inline-block">
+                        <a
+                            class="hover:bg-cyan-800 px-2.5 py-[7px] rounded text-white no-underline transition-[background-color] duration-[0.3s] ease-[ease]"
+                            href="#"
+                        >Home</a>
+                    </li>
+                    <li class="inline-block">
+                        <a
+                            class="hover:bg-cyan-800 px-2.5 py-[7px] rounded text-white no-underline transition-[background-color] duration-[0.3s] ease-[ease]"
+                            href="#"
+                        >Blog</a>
+                    </li>
+                    <li class="inline-block">
+                        <a
+                            class="hover:bg-cyan-800 px-2.5 py-[7px] rounded text-white no-underline transition-[background-color] duration-[0.3s] ease-[ease]"
+                            href="#"
+                        >Projects</a>
+                    </li>
+                    <li class="inline-block">
+                        <a
+                            class="hover:bg-cyan-800 px-2.5 py-[7px] rounded text-white no-underline transition-[background-color] duration-[0.3s] ease-[ease]"
+                            href="#"
+                        >Work</a>
+                    </li>
+                    <li class="inline-block">
+                        <a
+                            class="hover:bg-cyan-800 px-2.5 py-[7px] rounded text-white no-underline transition-[background-color] duration-[0.3s] ease-[ease]"
+                            href="#"
+                        >Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </body>
+
+</html>

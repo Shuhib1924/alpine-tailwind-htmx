@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <style type="text/tailwindcss">
+            input{ @apply border-2 border-slate-400 rounded-md; }
+        </style>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="items-center mt-5"
+            x-data="{
+                cart: localStorage.getItem('cart') ? JSON.parse(localStorage.getItem('cart')) : [],
+                product: 'product',
+                price: 0,
+                quantity: 1,
+
+            }"
+            x-init="
+                localStorage.setItem('cart', JSON.stringify(cart))"
+        >
+            <div class="p-4 border-slate-500 border-b-4">
+                <div x-text="`cart: ${JSON.stringify(cart, null, 2)}`"></div>
+                <form
+                    action=""
+                    class="flex gap-2"
+                    @submit.prevent="cart.push({product: product, price: price, quantity: quantity})"
+                >
+                    <input
+                        class="w-32"
+                        type="text"
+                        placeholder="product"
+                        x-model="product"
+                    >
+                    <input
+                        class="w-32"
+                        type="text"
+                        placeholder="price"
+                        x-model="price"
+                    >
+                    <input
+                        class="w-32"
+                        type="number"
+                        x-model="quantity"
+                        placeholder="quantity"
+                    >
+                    <button
+                        type="submit"
+                        class="bg-green-400 px-4 py-2 rounded-md"
+                    >add</button>
+                    <button
+                        type="button"
+                        @click="cart = []"
+                        class="bg-red-400 px-4 py-2 rounded-md"
+                    >remove</button>
+                </form>
+            </div>
+            <div class="flex-none space-y-3 m-3 mx-auto w-fit">
+                <template x-for="item, index in cart">
+                    <div class="flex justify-evenly items-center border-2 border-orange-300 rounded-lg">
+                        <img
+                            :src="`https://picsum.photos/10${index}`"
+                            alt=""
+                        >
+                        <div x-text="`quantity: ${item.quantity}`"></div>
+                        <div>
+                            <div x-text="`product: ${item.product}`"></div>
+                            <div x-text="`price: ${item.price}`"></div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </body>
+
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <style>
+            [x-cloak] {
+                display: none !important;
+            }
+        </style>
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="toDoList()"
+            class="bg-gray-200 shadow-lg mx-auto px-12 py-8 rounded-lg max-w-2xl"
+        >
+            <div class="flex flex-col justify-center items-center mb-8">
+                <h1 class="mb-8 font-bold text-3xl">
+                    To Do List
+                </h1>
+                <input
+                    type="text"
+                    x-model="newTodo"
+                    placeholder="I need to..."
+                    class="shadow mx-auto px-4 py-2 rounded min-w-full text-lg"
+                    @keydown.enter="addToDo"
+                >
+            </div>
+            <div class="bg-white shadow mb-8 rounded w-full">
+                <template
+                    x-for="(todo, index) in todos"
+                    :key="index"
+                >
+                    <div
+                        class="flex items-center py-4"
+                        :class="{ 'border-b border-gray-400': ! isLastToDo(index) }"
+                    >
+                        <div class="w-1/12 text-center">
+                            <input
+                                type="checkbox"
+                                @change="toggleToDoCompleted(index)"
+                                :checked="todo.completed"
+                            >
+                        </div>
+                        <div class="w-10/12">
+                            <p
+                                x-text="todo.todo"
+                                :class="{ 'line-through': todo.completed }"
+                            ></p>
+                        </div>
+                        <div class="w-1/12 text-center">
+                            <button
+                                class="bg-red-600 hover:bg-red-700 px-2 py-1 rounded text-white"
+                                @click="deleteToDo(index)"
+                            >
+                                &cross;
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div>
+                <span x-text="numberOfToDosCompleted()"></span> / <span x-text="toDoCount()"></span> to dos completed
+            </div>
+        </div>
+    </body>
+
+</html>

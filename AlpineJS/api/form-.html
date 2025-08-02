@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <title>Alpine.js POST Request</title>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+    </head>
+
+    <body x-data="{ data: { title: '', body: '' } }">
+        <form @submit.prevent="fetch('https://jsonplaceholder.typicode.com/posts', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    }).then(response => {
+        if(response.ok) {
+            console.log('Post created successfully!');
+            console.log(JSON.stringify(data));
+            // Handle success response here
+        } else {
+            console.error('Failed to create post');
+            // Handle error response here
+        }
+    })">
+            <input
+                type="text"
+                x-model="data.title"
+                placeholder="Title"
+            >
+            <textarea
+                x-model="data.body"
+                placeholder="Body"
+            ></textarea>
+            <button type="submit">Submit</button>
+        </form>
+    </body>
+
+</html>

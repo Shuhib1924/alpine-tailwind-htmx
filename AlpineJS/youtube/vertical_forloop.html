@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    >
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script
+      src="https://unpkg.com/alpinejs"
+      defer
+    ></script>
+    <title>Document</title>
+  </head>
+
+  <body>
+    <div
+      x-data="{links : ['rCP983diVSc', 'Rh0HtyKPvQE', 'Z5YwFH-21lg', '4F1dbot6a8A']}"
+      class="place-content-center gap-4 grid grid-cols-2 h-screen"
+    >
+      <template x-for="link in links">
+        <div class="relative border-4 border-green-400 w-1/2 aspect-video overflow-hidden">
+          <div class="top-1/2 absolute w-full aspect-9/16 -translate-y-1/2">
+            <iframe
+              :src="`https://www.youtube-nocookie.com/embed/${link}?showinfo=0&autoplay=1&mute=1&playlist=${link}&loop=1&start=40&end=43&color=white&controls=0&modestbranding=0&playsinline=0&rel=0&enablejsapi=1`"
+              class="opacity-50 w-full h-full pointer-events-none"
+              frameborder="0"
+              allowfullscreen
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            >
+            </iframe>
+          </div>
+        </div>
+      </template>
+    </div>
+
+
+  </body>
+
+</html>

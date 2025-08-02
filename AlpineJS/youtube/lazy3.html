@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Grid - Lazy Loading</title>
+    
+    <!-- Performance optimizations -->
+    <link rel="preconnect" href="https://www.youtube-nocookie.com">
+    <link rel="preconnect" href="https://img.youtube.com">
+    <link rel="dns-prefetch" href="https://www.youtube-nocookie.com">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    
+    <!-- Alpine.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.3/cdn.min.js" defer></script>
+    
+    <style>
+        /* Custom animations */
+        @keyframes skeleton-loading {
+            0% { background-position: -200px 0; }
+            100% { background-position: calc(200px + 100%) 0; }
+        }
+        
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200px 100%;
+            animation: skeleton-loading 1.5s infinite;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .fade-in.loaded {
+            opacity: 1;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            overflow: hidden;
+            border-radius: 0.5rem;
+        }
+        
+        .video-container iframe,
+        .video-container img,
+        .video-container .placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0.5rem;
+        }
+        
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .play-button:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .play-button::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 20px solid white;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            margin-left: 4px;
+        }
+        
+        .error-state {
+            background: #fee2e2;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 py-8 min-h-screen">
+    <div class="mx-auto px-4 container" x-data="videoGrid()">
+        <header class="mb-12 text-center">
+            <h1 class="mb-4 font-bold text-gray-800 text-4xl">YouTube Video Grid</h1>
+            <p class="mx-auto max-w-2xl text-gray-600">
+                Optimized lazy loading with Intersection Observer API, async operations, and smooth animations.
+                Videos load only when they come into view for better performance.
+            </p>
+        </header>
+        
+        <div class="gap-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mx-auto max-w-6xl">
+            <template x-for="(video, index) in videos" :key="video.id">
+                <div class="bg-white shadow-lg hover:shadow-xl rounded-lg overflow-hidden transition-shadow duration-300">
+                    <div 
+                        class="video-container"
+                        x-ref="`video_${index}`"
+                        x-init="initVideo(video, $refs[`video_${index}`])"
+                    >
+                        <!-- Loading State -->
+                        <div 
+                            x-show="video.state === 'loading'" 
+                            class="flex justify-center items-center placeholder skeleton"
+                        >
+                            <div class="loading-spinner"></div>
+                        </div>
+                        
+                        <!-- Thumbnail State -->
+                        <div 
+                            x-show="video.state === 'thumbnail'" 
+                            class="fade-in"
+                            :class="{ 'loaded': video.state === 'thumbnail' }"
+                        >
+                            <img 
+                                :src="video.thumbnailUrl" 
+                                :alt="`YouTube video thumbnail for ${video.id}`"
+                                class="w-full h-full object-cover cursor-pointer"
+                                @click="loadVideo(video)"
+                                loading="lazy"
+                            >
+                            <div class="play-button" @click="loadVideo(video)"></div>
+                        </div>
+                        
+                        <!-- Video State -->
+                        <div 
+                            x-show="video.state === 'loaded'" 
+                            class="fade-in"
+                            :class="{ 'loaded': video.state === 'loaded' }"
+                        >
+                            <iframe
+                                x-show="video.state === 'loaded'"
+                                :src="video.embedUrl"
+                                :title="`YouTube video ${video.id}`"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen
+                                loading="lazy"
+                            ></iframe>
+                        </div>
+                        
+                        <!-- Error State -->
+                        <div 
+                            x-show="video.state === 'error'" 
+                            class="placeholder error-state"
+                        >
+                            <svg class="mb-2 w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <p class="font-medium text-sm">Failed to load video</p>
+                            <button 
+                                @click="retryVideo(video)" 
+                                class="bg-red-100 hover:bg-red-200 mt-2 px-3 py-1 rounded text-xs transition-colors"
+                            >
+                                Retry
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <div class="flex justify-between items-center">
+                            <p class="text-gray-600 text-sm">Video ID: <span class="font-mono" x-text="video.id"></span></p>
+                            <span 
+                                class="px-2 py-1 rounded-full font-medium text-xs"
+                                :class="{
+                                    'bg-gray-100 text-gray-600': video.state === 'loading',
+                                    'bg-blue-100 text-blue-600': video.state === 'thumbnail',
+                                    'bg-green-100 text-green-600': video.state === 'loaded',
+                                    'bg-red-100 text-red-600': video.state === 'error'
+                                }"
+                                x-text="getStateLabel(video.state)"
+                            ></span>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+        
+        <!-- Statistics -->
+        <div class="bg-white shadow-lg mx-auto mt-12 p-6 rounded-lg max-w-2xl">
+            <h3 class="mb-4 font-semibold text-gray-800 text-lg">Loading Statistics</h3>
+            <div class="gap-4 grid grid-cols-2 md:grid-cols-4">
+                <div class="text-center">
+                    <div class="font-bold text-gray-600 text-2xl" x-text="getStateCount('loading')"></div>
+                    <div class="text-gray-500 text-sm">Loading</div>
+                </div>
+                <div class="text-center">
+                    <div class="font-bold text-blue-600 text-2xl" x-text="getStateCount('thumbnail')"></div>
+                    <div class="text-gray-500 text-sm">Ready</div>
+                </div>
+                <div class="text-center">
+                    <div class="font-bold text-green-600 text-2xl" x-text="getStateCount('loaded')"></div>
+                    <div class="text-gray-500 text-sm">Loaded</div>
+                </div>
+                <div class="text-center">
+                    <div class="font-bold text-red-600 text-2xl" x-text="getStateCount('error')"></div>
+                    <div class="text-gray-500 text-sm">Errors</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function videoGrid() {
+            return {
+                videos: [
+                    {
+                        id: 'rCP983diVSc',
+                        state: 'loading',
+                        thumbnailUrl: 'https://img.youtube.com/vi/rCP983diVSc/maxresdefault.jpg',
+                        embedUrl: 'https://www.youtube-nocookie.com/embed/rCP983diVSc?rel=0&modestbranding=1&showinfo=0&controls=1&autoplay=1'
+                    },
+                    {
+                        id: 'PrcWWCGsN5U',
+                        state: 'loading',
+                        thumbnailUrl: 'https://img.youtube.com/vi/PrcWWCGsN5U/maxresdefault.jpg',
+                        embedUrl: 'https://www.youtube-nocookie.com/embed/PrcWWCGsN5U?rel=0&modestbranding=1&showinfo=0&controls=1&autoplay=1'
+                    },
+                    {
+                        id: 'El_-vCpxmTQ',
+                        state: 'loading',
+                        thumbnailUrl: 'https://img.youtube.com/vi/El_-vCpxmTQ/maxresdefault.jpg',
+                        embedUrl: 'https://www.youtube-nocookie.com/embed/El_-vCpxmTQ?rel=0&modestbranding=1&showinfo=0&controls=1&autoplay=1'
+                    }
+                ],
+                
+                observer: null,
+                
+                init() {
+                    this.setupIntersectionObserver();
+                },
+                
+                setupIntersectionObserver() {
+                    this.observer = new IntersectionObserver(
+                        (entries) => {
+                            entries.forEach(entry => {
+                                if (entry.isIntersecting) {
+                                    const videoElement = entry.target;
+                                    const videoId = videoElement.getAttribute('data-video-id');
+                                    const video = this.videos.find(v => v.id === videoId);
+                                    
+                                    if (video && video.state === 'loading') {
+                                        this.loadThumbnail(video);
+                                    }
+                                    
+                                    this.observer.unobserve(videoElement);
+                                }
+                            });
+                        },
+                        {
+                            rootMargin: '50px',
+                            threshold: 0.1
+                        }
+                    );
+                },
+                
+                async initVideo(video, element) {
+                    // Set data attribute for observer
+                    element.setAttribute('data-video-id', video.id);
+                    
+                    // Start observing this element
+                    this.observer.observe(element);
+                },
+                
+                async loadThumbnail(video) {
+                    try {
+                        // Simulate async thumbnail loading
+                        await this.delay(Math.random() * 1000 + 500);
+                        
+                        // Test if thumbnail loads successfully
+                        const img = new Image();
+                        img.onload = () => {
+                            video.state = 'thumbnail';
+                        };
+                        img.onerror = () => {
+                            video.state = 'error';
+                        };
+                        img.src = video.thumbnailUrl;
+                        
+                    } catch (error) {
+                        console.error('Error loading thumbnail:', error);
+                        video.state = 'error';
+                    }
+                },
+                
+                async loadVideo(video) {
+                    try {
+                        video.state = 'loading';
+                        
+                        // Simulate async video loading
+                        await this.delay(500);
+                        
+                        video.state = 'loaded';
+                        
+                    } catch (error) {
+                        console.error('Error loading video:', error);
+                        video.state = 'error';
+                    }
+                },
+                
+                async retryVideo(video) {
+                    video.state = 'loading';
+                    await this.delay(500);
+                    await this.loadThumbnail(video);
+                },
+                
+                delay(ms) {
+                    return new Promise(resolve => setTimeout(resolve, ms));
+                },
+                
+                getStateCount(state) {
+                    return this.videos.filter(video => video.state === state).length;
+                },
+                
+                getStateLabel(state) {
+                    const labels = {
+                        loading: 'Loading',
+                        thumbnail: 'Ready',
+                        loaded: 'Playing',
+                        error: 'Error'
+                    };
+                    return labels[state] || state;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+

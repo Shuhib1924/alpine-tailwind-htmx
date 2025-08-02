@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Alpine.js + Python</title>
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+        ></script>
+        <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+        <style>
+            .container {
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+
+            textarea {
+                width: 100%;
+                height: 200px;
+                font-family: monospace;
+            }
+
+            .output {
+                background: #f5f5f5;
+                padding: 15px;
+                margin-top: 10px;
+                border-radius: 5px;
+            }
+
+            .loading {
+                color: #666;
+                font-style: italic;
+            }
+
+            .error {
+                color: red;
+            }
+
+            .success {
+                color: green;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div
+            class="container"
+            x-data="pythonRunner()"
+        >
+            <h1>Python Code Runner with Alpine.js</h1>
+
+            <!-- Code Input -->
+            <div>
+                <label for="code">Python Code:</label>
+                <textarea
+                    id="code"
+                    x-model="code"
+                    placeholder="Enter your Python code here..."
+                >
+# Example: Calculate factorial
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+result = factorial(5)
+print(f"Factorial of 5 is: {result}")
+            </textarea>
+            </div>
+
+            <!-- Controls -->
+            <div style="margin: 10px 0;">
+                <button
+                    @click="runCode()"
+                    :disabled="!pyodideReady || isRunning"
+                    :class="{'opacity-50': !pyodideReady || isRunning}"
+                >
+                    <span x-show="!isRunning">Run Code</span>
+                    <span x-show="isRunning">Running...</span>
+                </button>
+
+                <button
+                    @click="clearOutput()"
+                    class="ml-2"
+                >Clear Output</button>
+            </div>
+
+            <!-- Status -->
+            <div
+                x-show="!pyodideReady"
+                class="loading"
+            >
+                Loading Python environment...
+            </div>
+
+            <!-- Output -->
+            <div
+                x-show="output"
+                class="output"
+            >
+                <h3>Output:</h3>
+                <pre
+                    x-text="output"
+                    :class="{'error': hasError, 'success': !hasError}"
+                ></pre>
+            </div>
+
+            <!-- Predefined Examples -->
+            <div style="margin-top: 20px;">
+                <h3>Quick Examples:</h3>
+                <button
+                    @click="loadExample('math')"
+                    class="mr-2"
+                >Math Example</button>
+                <button
+                    @click="loadExample('list')"
+                    class="mr-2"
+                >List Processing</button>
+                <button
+                    @click="loadExample('plot')"
+                    class="mr-2"
+                >Simple Plot</button>
+            </div>
+        </div>
+
+        <script>
+            function pythonRunner() {
+                return {
+                    code: '',
+                    output: '',
+                    pyodideReady: false,
+                    isRunning: false,
+                    hasError: false,
+                    pyodide: null,
+
+                    async init() {
+                        try {
+                            this.pyodide = await loadPyodide({
+                                indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/"
+                            });
+
+                            // Install common packages
+                            await this.pyodide.loadPackage(["numpy", "matplotlib"]);
+
+                            this.pyodideReady = true;
+                            console.log("Pyodide is ready!");
+                        } catch (error) {
+                            this.output = `Failed to load Python: ${error.message}`;
+                            this.hasError = true;
+                        }
+                    },
+
+                    async runCode() {
+                        if (!this.pyodideReady || this.isRunning) return;
+
+                        this.isRunning = true;
+                        this.output = '';
+                        this.hasError = false;
+
+                        try {
+                            // Capture stdout
+                            this.pyodide.runPython(`
+import sys
+from io import StringIO
+sys.stdout = StringIO()
+                        `);
+
+                            // Run user code
+                            this.pyodide.runPython(this.code);
+
+                            // Get output
+                            const stdout = this.pyodide.runPython("sys.stdout.getvalue()");
+                            this.output = stdout || "Code executed successfully (no output)";
+
+                        } catch (error) {
+                            this.output = `Error: ${error.message}`;
+                            this.hasError = true;
+                        } finally {
+                            this.isRunning = false;
+
+                            // Reset stdout
+                            this.pyodide.runPython(`
+import sys
+sys.stdout = sys.__stdout__
+                        `);
+                        }
+                    },
+
+                    clearOutput() {
+                        this.output = '';
+                        this.hasError = false;
+                    },
+
+                    loadExample(type) {
+                        const examples = {
+                            math: `# Mathematical calculations
+import math
+
+numbers = [1, 2, 3, 4, 5]
+squared = [x**2 for x in numbers]
+print(f"Original: {numbers}")
+print(f"Squared: {squared}")
+print(f"Sum of squares: {sum(squared)}")
+print(f"Square root of 16: {math.sqrt(16)}")`,
+
+                            list: `# List processing
+fruits = ['apple', 'banana', 'cherry', 'date']
+print("Original list:", fruits)
+
+# Filter fruits with 'a'
+fruits_with_a = [fruit for fruit in fruits if 'a' in fruit]
+print("Fruits with 'a':", fruits_with_a)
+
+# Sort by length
+fruits_by_length = sorted(fruits, key=len)
+print("Sorted by length:", fruits_by_length)`,
+
+                            plot: `# Simple plotting (note: won't display in this environment)
+import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+print("Generated sine wave data:")
+print(f"X range: {x[0]:.2f} to {x[-1]:.2f}")
+print(f"Y range: {y.min():.2f} to {y.max():.2f}")
+print("Note: Plotting requires additional setup for web display")`
+                        };
+
+                        this.code = examples[type] || '';
+                    }
+                }
+            }
+        </script>
+    </body>
+
+</html>

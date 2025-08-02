@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Document</title>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+
+    <body>
+        <div
+            x-data="{
+            show: true,
+            timeout: 5000,
+            percent: 0,
+            interval:null,
+            close(){
+                this.show=false;
+                clearInterval(this.interval)
+            },
+            init(){
+                setTimeout(()=>{
+                    this.show = false;
+                }, this.timeout)
+                const now = Date.now();
+                const future = Date.now()+this.timeout;
+                this.interval = setInterval(()=>{
+                    const date = Date.now();
+                    this.percent = (date - now)*100/(future - now);
+                    if(this.percent >= 100){
+                        clearInterval(this.interval)
+                    }
+                }, 50)
+                }
+            }"
+            x-show="show"
+            class="relative bg-emerald-500 m-10 px-4 py-4 text-white"
+        >
+            <div class="mb-2 font-semibold">Lorem ipsum dolor sit amet, consectetur adipisicing.</div>
+            <div class="text-sm">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Maiores minus necessitatibus
+                animi voluptas ex voluptates laboriosam soluta aperiam cupiditate. Minus impedit omnis ducimus iusto
+                laboriosam adipisci atque commodi, laudantium non.</div>
+            <button
+                class="top-2 right-2 absolute flex justify-center items-center hover:bg-black/10 rounded-full w-8 h-8 transition-colors"
+                @click="close"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-6 h-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18L18 6M6 6l12 12"
+                    />
+                </svg>
+            </button>
+            <div>
+                <div
+                    class="right-0 bottom-0 left-0 absolute bg-black/10 h-2"
+                    :style="{'width':`${percent}%`}"
+                ></div>
+            </div>
+        </div>
+    </body>
+
+</html>

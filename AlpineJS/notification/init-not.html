@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/@alpinejs/persist@3.14.8/dist/cdn.min.js"
+            defer
+        ></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="top-20 absolute inset-0 mx-auto p-3 w-full text-white"
+            x-data="{name: '', show: false}"
+            @notify.window="name=$event.detail.name; show=$event.detail.show"
+            x-show.important="show"
+            x-init="setTimeout(() => {show = false, console.log('time')}, 2000);"
+           
+        >
+            <div
+                class="top-4 z-50 absolute inset-0 bg-green-400 mx-auto p-4 rounded-xl w-fit h-fit"
+                x-text="name"
+            ></div>
+        </div>
+        <div
+            x-data="{list: $persist([]), input: ''}"
+            x-init="$dispatch('notify', {'name': list.at(-1), show: true})"
+            class="space-y-5 m-4"
+        >
+            <form @submit="list.push(input)">
+                <input
+                    type="text"
+                    class="border"
+                    x-model="input"
+                >
+                <button
+                    type="submit"
+                    class="bg-green-500"
+                >Wagen</button>
+                <button
+                    type="button"
+                    class="bg-red-500"
+                    @click="list.pop()"
+                >entfernen</button>
+            </form>
+            <template x-for="i in list">
+                <div>
+                    <a
+                        href="#"
+                        x-text="i"
+                    ></a>
+                </div>
+            </template>
+        </div>
+    </body>
+
+</html>

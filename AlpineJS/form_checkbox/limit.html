@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <form x-data="{all: [], selected: []}">
+            <template x-for="i in 10">
+                <label :for="`i-${i}`">
+                    <input
+                        @click="
+                                selected.includes(i) ? selected.splice(selected.indexOf(i), 1)
+                                : selected.length == 2 ? selected[1] = i
+                                : selected.push(i);
+
+                            "
+                        type="checkbox"
+                        :id="`i-${i}`"
+                        name="ch"
+                        value="`v-${i}`"
+                        :checked="selected.includes(i)"
+                    ><span x-text="i"></span>
+                </label>
+            </template>
+            <button type="submit">submit</button>
+            <hr>
+            <div x-text="`selected: ${selected.join(',').replace(/,/g, ' - ')}`"></div>
+        </form>
+    </body>
+
+</html>

@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+
+        <!-- Critical DNS prefetching and preconnects -->
+        <link
+            rel="preconnect"
+            href="https://www.youtube-nocookie.com"
+        >
+        <link
+            rel="preconnect"
+            href="https://www.youtube.com"
+        >
+        <link
+            rel="preconnect"
+            href="https://i.ytimg.com"
+        >
+        <link
+            rel="preconnect"
+            href="https://img.youtube.com"
+        >
+        <link
+            rel="dns-prefetch"
+            href="//www.youtube-nocookie.com"
+        >
+        <link
+            rel="dns-prefetch"
+            href="//i.ytimg.com"
+        >
+        <link
+            rel="dns-prefetch"
+            href="//img.youtube.com"
+        >
+
+        <!-- Critical resource hints -->
+        <link
+            rel="preload"
+            href="https://unpkg.com/alpinejs"
+            as="script"
+        >
+
+        <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Ultimate Optimized YouTube Video Loader</title>
+
+        <style>
+            /* 60fps optimized animations */
+            @keyframes optimizedPulse {
+
+                0%,
+                100% {
+                    transform: scale(1);
+                    background-color: rgba(59, 130, 246, 0.1);
+                    border-color: rgba(59, 130, 246, 0.3);
+                }
+
+                50% {
+                    transform: scale(1.02);
+                    background-color: rgba(59, 130, 246, 0.2);
+                    border-color: rgba(59, 130, 246, 0.6);
+                }
+            }
+
+            .loading-optimized {
+                animation: optimizedPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+                will-change: transform, background-color, border-color;
+            }
+
+            @keyframes spinOptimized {
+                from {
+                    transform: rotate(0deg);
+                }
+
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .spinner-optimized {
+                animation: spinOptimized 1s linear infinite;
+                will-change: transform;
+            }
+
+            @keyframes progressiveLoad {
+                0% {
+                    opacity: 0;
+                    transform: scale(0.95) translateY(10px);
+                }
+
+                100% {
+                    opacity: 1;
+                    transform: scale(1) translateY(0);
+                }
+            }
+
+            .progressive-load {
+                animation: progressiveLoad 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            }
+
+            /* Performance optimized containers */
+            .video-container {
+                contain: layout style paint;
+                will-change: transform, opacity;
+                transform: translateZ(0);
+                /* Hardware acceleration */
+            }
+
+            .thumbnail-container {
+                contain: layout style paint;
+                backface-visibility: hidden;
+                perspective: 1000px;
+            }
+
+            /* Advanced timer styling */
+            .timer-display {
+                position: absolute;
+                top: 8px;
+                left: 8px;
+                right: 8px;
+                z-index: 20;
+                backdrop-filter: blur(8px);
+                border-radius: 8px;
+                padding: 8px 12px;
+                font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+                font-size: 11px;
+                font-weight: 600;
+                text-align: center;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                will-change: opacity;
+            }
+
+            .priority-high {
+                border-color: rgba(34, 197, 94, 0.6) !important;
+            }
+
+            .priority-medium {
+                border-color: rgba(251, 191, 36, 0.6) !important;
+            }
+
+            .priority-low {
+                border-color: rgba(156, 163, 175, 0.6) !important;
+            }
+
+            /* Connection type indicators */
+            .connection-4g {
+                background: linear-gradient(135deg, #10b981, #059669);
+            }
+
+            .connection-3g {
+                background: linear-gradient(135deg, #f59e0b, #d97706);
+            }
+
+            .connection-2g {
+                background: linear-gradient(135deg, #ef4444, #dc2626);
+            }
+
+            .connection-wifi {
+                background: linear-gradient(135deg, #3b82f6, #2563eb);
+            }
+
+            /* Advanced dashboard styling */
+            .dashboard {
+                backdrop-filter: blur(12px);
+                background: rgba(255, 255, 255, 0.95);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            }
+
+            .metric-card {
+                backdrop-filter: blur(4px);
+                border: 1px solid rgba(0, 0, 0, 0.05);
+                transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .metric-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+        </style>
+    </head>
+
+    <body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+        <div
+            x-data="{
+            // Core configuration
+            links: ['rCP983diVSc', 'Rh0HtyKPvQE', 'Z5YwFH-21lg', '4F1dbot6a8A', '_VrSaS1kfq8'],
+            videoStates: {},
+            
+            // Performance monitoring
+            performanceMonitor: {
+                startTime: null,
+                endTime: null,
+                totalBandwidth: 0,
+                cacheHits: 0,
+                cacheMisses: 0,
+                memoryUsage: 0,
+                networkType: 'unknown',
+                connectionSpeed: 0,
+                priorityQueue: []
+            },
+            
+            // Advanced loading system
+            intersectionObserver: null,
+            thumbnailCache: new Map(),
+            serviceWorker: null,
+            loadController: null,
+            timerInterval: null,
+            memoryMonitorInterval: null,
+            
+            // Connection awareness
+            networkInfo: {
+                type: 'unknown',
+                effectiveType: '4g',
+                downlink: 10,
+                rtt: 50,
+                saveData: false
+            },
+            
+            // Priority system
+            viewportPriorities: new Map(),
+            loadQueue: [],
+            concurrentLoads: 0,
+            maxConcurrentLoads: 3,
+            
+            async init() {
+                console.log('🚀 Initializing Ultimate YouTube Loader...');
+                
+                // Initialize all systems
+                await this.initializeServiceWorker();
+                this.initializeNetworkMonitoring();
+                this.initializeVideoStates();
+                this.setupIntersectionObserver();
+                this.startPerformanceMonitoring();
+                this.preloadCriticalResources();
+                
+                // Start optimized loading
+                await this.$nextTick();
+                this.startIntelligentLoading();
+            },
+            
+            // Service Worker for advanced caching
+            async initializeServiceWorker() {
+                if ('serviceWorker' in navigator) {
+                    try {
+                        const swCode = `
+                            const CACHE_NAME = 'youtube-loader-v1';
+                            const urlsToCache = [
+                                'https://i.ytimg.com/',
+                                'https://img.youtube.com/'
+                            ];
+                            
+                            self.addEventListener('install', event => {
+                                event.waitUntil(
+                                    caches.open(CACHE_NAME)
+                                        .then(cache => cache.addAll(urlsToCache))
+                                );
+                            });
+                            
+                            self.addEventListener('fetch', event => {
+                                if (event.request.url.includes('ytimg.com')) {
+                                    event.respondWith(
+                                        caches.match(event.request)
+                                            .then(response => {
+                                                if (response) {
+                                                    self.postMessage({type: 'cache-hit', url: event.request.url});
+                                                    return response;
+                                                }
+                                                self.postMessage({type: 'cache-miss', url: event.request.url});
+                                                return fetch(event.request).then(response => {
+                                                    const responseClone = response.clone();
+                                                    caches.open(CACHE_NAME)
+                                                        .then(cache => cache.put(event.request, responseClone));
+                                                    return response;
+                                                });
+                                            })
+                                    );
+                                }
+                            });
+                        `;
+                        
+                        const blob = new Blob([swCode], { type: 'application/javascript' });
+                        const swUrl = URL.createObjectURL(blob);
+                        
+                        this.serviceWorker = await navigator.serviceWorker.register(swUrl);
+                        console.log('✅ Service Worker registered for caching');
+                        
+                        navigator.serviceWorker.addEventListener('message', event => {
+                            if (event.data.type === 'cache-hit') {
+                                this.performanceMonitor.cacheHits++;
+                            } else if (event.data.type === 'cache-miss') {
+                                this.performanceMonitor.cacheMisses++;
+                            }
+                        });
+                        
+                    } catch (error) {
+                        console.warn('Service Worker registration failed:', error);
+                    }
+                }
+            },
+            
+            // Network monitoring and connection awareness
+            initializeNetworkMonitoring() {
+                if ('connection' in navigator) {
+                    const conn = navigator.connection;
+                    this.networkInfo = {
+                        type: conn.type || 'unknown',
+                        effectiveType: conn.effectiveType || '4g',
+                        downlink: conn.downlink || 10,
+                        rtt: conn.rtt || 50,
+                        saveData: conn.saveData || false
+                    };
+                    
+                    this.performanceMonitor.networkType = this.networkInfo.effectiveType;
+                    this.performanceMonitor.connectionSpeed = this.networkInfo.downlink;
+                    
+                    conn.addEventListener('change', () => {
+                        this.networkInfo.effectiveType = conn.effectiveType;
+                        this.networkInfo.downlink = conn.downlink;
+                        this.performanceMonitor.networkType = conn.effectiveType;
+                        this.performanceMonitor.connectionSpeed = conn.downlink;
+                        this.adaptLoadingStrategy();
+                    });
+                }
+                
+                console.log('📶 Network Info:', this.networkInfo);
+            },
+            
+            // Adapt loading strategy based on connection
+            adaptLoadingStrategy() {
+                const { effectiveType, downlink, saveData } = this.networkInfo;
+                
+                if (saveData || effectiveType === '2g') {
+                    this.maxConcurrentLoads = 1;
+                } else if (effectiveType === '3g') {
+                    this.maxConcurrentLoads = 2; 
+                } else {
+                    this.maxConcurrentLoads = 3;
+                }
+                
+                console.log(`📊 Adapted strategy: ${this.maxConcurrentLoads} concurrent loads for ${effectiveType}`);
+            },
+            
+            // Initialize video states with priority scoring
+            initializeVideoStates() {
+                this.links.forEach((link, index) => {
+                    this.videoStates[link] = {
+                        state: 'pending',
+                        priority: this.calculatePriority(index),
+                        index: index,
+                        thumbnailUrl: `https://img.youtube.com/vi/${link}/maxresdefault.webp`,
+                        thumbnailLoaded: false,
+                        loadStartTime: null,
+                        loadEndTime: null,
+                        currentLoadTime: 0,
+                        finalLoadTime: 0,
+                        retryCount: 0,
+                        bandwidth: 0,
+                        inViewport: false,
+                        abortController: new AbortController()
+                    };
+                });
+            },
+            
+            // Calculate loading priority based on viewport position
+            calculatePriority(index) {
+                if (index < 2) return 'high';
+                if (index < 4) return 'medium';
+                return 'low';
+            },
+            
+            // Advanced Intersection Observer with priority updates
+            setupIntersectionObserver() {
+                this.intersectionObserver = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach(entry => {
+                            const videoId = entry.target.dataset.videoId;
+                            const state = this.videoStates[videoId];
+                            
+                            if (state) {
+                                state.inViewport = entry.isIntersecting;
+                                
+                                if (entry.isIntersecting) {
+                                    // Boost priority for visible videos
+                                    if (state.priority !== 'high') {
+                                        state.priority = 'medium';
+                                    }
+                                    this.queueVideoLoad(videoId);
+                                }
+                            }
+                        });
+                    },
+                    {
+                        rootMargin: '100px',
+                        threshold: [0, 0.25, 0.5, 0.75, 1]
+                    }
+                );
+            },
+            
+            // Start performance monitoring
+            startPerformanceMonitoring() {
+                this.performanceMonitor.startTime = performance.now();
+                
+                // Real-time timer updates (60fps optimized)
+                this.timerInterval = setInterval(() => {
+                    const now = performance.now();
+                    
+                    Object.values(this.videoStates).forEach(state => {
+                        if (state.state === 'loading' && state.loadStartTime) {
+                            state.currentLoadTime = (now - state.loadStartTime) / 1000;
+                        }
+                    });
+                }, 16); // ~60fps updates
+                
+                // Memory monitoring
+                this.memoryMonitorInterval = setInterval(() => {
+                    if (performance.memory) {
+                        this.performanceMonitor.memoryUsage = performance.memory.usedJSHeapSize / 1024 / 1024;
+                    }
+                }, 1000);
+            },
+            
+            // Preload critical resources
+            async preloadCriticalResources() {
+                console.log('🎯 Preloading critical resources...');
+                
+                // Preload high-priority thumbnails
+                const highPriorityVideos = this.links.slice(0, 2);
+                const preloadPromises = highPriorityVideos.map(link => 
+                    this.preloadThumbnail(link)
+                );
+                
+                await Promise.all(preloadPromises);
+                console.log('✅ Critical thumbnails preloaded');
+            },
+            
+            // Preload WebP thumbnails with fallback
+            async preloadThumbnail(link) {
+                try {
+                    const webpUrl = `https://img.youtube.com/vi/${link}/maxresdefault.webp`;
+                    const jpegUrl = `https://img.youtube.com/vi/${link}/maxresdefault.jpg`;
+                    
+                    // Try WebP first
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    
+                    const loadPromise = new Promise((resolve, reject) => {
+                        img.onload = () => {
+                            this.thumbnailCache.set(link, webpUrl);
+                            this.performanceMonitor.cacheHits++;
+                            resolve(webpUrl);
+                        };
+                        
+                        img.onerror = () => {
+                            // Fallback to JPEG
+                            const fallbackImg = new Image();
+                            fallbackImg.crossOrigin = 'anonymous';
+                            fallbackImg.onload = () => {
+                                this.thumbnailCache.set(link, jpegUrl);
+                                resolve(jpegUrl);
+                            };
+                            fallbackImg.onerror = reject;
+                            fallbackImg.src = jpegUrl;
+                        };
+                    });
+                    
+                    img.src = webpUrl;
+                    await loadPromise;
+                    
+                    this.videoStates[link].thumbnailLoaded = true;
+                    
+                } catch (error) {
+                    console.warn(`Thumbnail preload failed for ${link}:`, error);
+                    this.performanceMonitor.cacheMisses++;
+                }
+            },
+            
+            // Intelligent loading orchestrator
+            async startIntelligentLoading() {
+                console.log('🧠 Starting intelligent loading system...');
+                
+                // Sort by priority and viewport visibility
+                const sortedLinks = [...this.links].sort((a, b) => {
+                    const stateA = this.videoStates[a];
+                    const stateB = this.videoStates[b];
+                    
+                    const priorityWeight = { high: 3, medium: 2, low: 1 };
+                    const scoreA = priorityWeight[stateA.priority] + (stateA.inViewport ? 10 : 0);
+                    const scoreB = priorityWeight[stateB.priority] + (stateB.inViewport ? 10 : 0);
+                    
+                    return scoreB - scoreA;
+                });
+                
+                // Load with concurrency control
+                const loadPromises = [];
+                let activeLoads = 0;
+                
+                for (const link of sortedLinks) {
+                    if (activeLoads >= this.maxConcurrentLoads) {
+                        await Promise.race(loadPromises);
+                        activeLoads--;
+                    }
+                    
+                    const loadPromise = this.loadVideoProgressive(link).finally(() => {
+                        activeLoads--;
+                    });
+                    
+                    loadPromises.push(loadPromise);
+                    activeLoads++;
+                }
+                
+                await Promise.allSettled(loadPromises);
+                
+                this.performanceMonitor.endTime = performance.now();
+                const totalTime = (this.performanceMonitor.endTime - this.performanceMonitor.startTime) / 1000;
+                console.log(`🏁 All videos loaded in ${totalTime.toFixed(2)}s`);
+            },
+            
+            // Progressive loading: thumbnail → iframe
+            async loadVideoProgressive(link) {
+                const state = this.videoStates[link];
+                
+                try {
+                    state.state = 'loading';
+                    state.loadStartTime = performance.now();
+                    
+                    console.log(`📹 Loading ${link} with ${state.priority} priority`);
+                    
+                    // Stage 1: Load thumbnail if not cached
+                    if (!state.thumbnailLoaded) {
+                        await this.preloadThumbnail(link);
+                    }
+                    
+                    // Stage 2: Load iframe with connection-aware delay
+                    await this.loadIframeWithDelay(link);
+                    
+                    state.state = 'loaded';
+                    state.loadEndTime = performance.now();
+                    state.finalLoadTime = (state.loadEndTime - state.loadStartTime) / 1000;
+                    
+                    console.log(`✅ ${link} loaded in ${state.finalLoadTime.toFixed(2)}s`);
+                    
+                } catch (error) {
+                    await this.handleLoadError(link, error);
+                }
+            },
+            
+            // Connection-aware iframe loading
+            async loadIframeWithDelay(link) {
+                const { effectiveType, saveData } = this.networkInfo;
+                
+                // Adaptive delay based on connection
+                let delay = 0;
+                if (saveData || effectiveType === '2g') delay = 2000;
+                else if (effectiveType === '3g') delay = 1000;
+                else if (effectiveType === '4g') delay = 500;
+                
+                if (delay > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+                
+                return this.waitForIframeLoad(link);
+            },
+            
+            // Advanced iframe loading detection
+            waitForIframeLoad(link) {
+                return new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Iframe load timeout'));
+                    }, 20000);
+                    
+                    const checkIframe = () => {
+                        const iframe = document.querySelector(`iframe[data-video-id='${link}']`);
+                        
+                        if (iframe) {
+                            const onLoad = () => {
+                                clearTimeout(timeout);
+                                iframe.removeEventListener('load', onLoad);
+                                iframe.removeEventListener('error', onError);
+                                
+                                // Estimate bandwidth usage
+                                this.performanceMonitor.totalBandwidth += 2.5; // MB estimate
+                                this.videoStates[link].bandwidth = 2.5;
+                                
+                                resolve(iframe);
+                            };
+                            
+                            const onError = (error) => {
+                                clearTimeout(timeout);
+                                iframe.removeEventListener('load', onLoad);
+                                iframe.removeEventListener('error', onError);
+                                reject(error);
+                            };
+                            
+                            iframe.addEventListener('load', onLoad);
+                            iframe.addEventListener('error', onError);
+                            
+                            if (iframe.complete) onLoad();
+                        } else {
+                            requestAnimationFrame(checkIframe);
+                        }
+                    };
+                    
+                    checkIframe();
+                });
+            },
+            
+            // Advanced error handling with exponential backoff
+            async handleLoadError(link, error) {
+                const state = this.videoStates[link];
+                state.retryCount++;
+                
+                console.error(`❌ Error loading ${link} (attempt ${state.retryCount}):`, error);
+                
+                if (state.retryCount < 4) {
+                    const backoffDelay = Math.min(Math.pow(2, state.retryCount) * 1000, 8000);
+                    console.log(`🔄 Retrying ${link} in ${backoffDelay}ms...`);
+                    
+                    await new Promise(resolve => setTimeout(resolve, backoffDelay));
+                    state.state = 'pending';
+                    
+                    return this.loadVideoProgressive(link);
+                } else {
+                    state.state = 'error';
+                    state.loadEndTime = performance.now();
+                    state.finalLoadTime = (state.loadEndTime - state.loadStartTime) / 1000;
+                    console.error(`💀 Failed to load ${link} after ${state.retryCount} attempts`);
+                }
+            },
+            
+            // Queue management
+            queueVideoLoad(link) {
+                const state = this.videoStates[link];
+                if (state.state === 'pending' && !this.loadQueue.includes(link)) {
+                    this.loadQueue.push(link);
+                    this.processLoadQueue();
+                }
+            },
+            
+            async processLoadQueue() {
+                if (this.concurrentLoads >= this.maxConcurrentLoads || this.loadQueue.length === 0) {
+                    return;
+                }
+                
+                const link = this.loadQueue.shift();
+                this.concurrentLoads++;
+                
+                try {
+                    await this.loadVideoProgressive(link);
+                } finally {
+                    this.concurrentLoads--;
+                    this.processLoadQueue();
+                }
+            },
+            
+            // Utility functions
+            getVideoState(link) {
+                return this.videoStates[link]?.state || 'pending';
+            },
+            
+            getEmbedUrl(link) {
+                return `https://www.youtube-nocookie.com/embed/${link}?showinfo=0&autoplay=1&mute=1&playlist=${link}&loop=1&start=40&end=43&color=white&controls=0&modestbranding=0&playsinline=0&rel=0&enablejsapi=1`;
+            },
+            
+            shouldShowVideo(link) {
+                const state = this.getVideoState(link);
+                return state === 'loading' || state === 'loaded';
+            },
+            
+            getLoadingTimeText(link) {
+                const state = this.videoStates[link];
+                if (!state) return '';
+                
+                switch (state.state) {
+                    case 'loading':
+                        return `Loading: ${state.currentLoadTime.toFixed(1)}s`;
+                    case 'loaded':
+                        return `${state.finalLoadTime.toFixed(2)}s [${state.priority}]`;
+                    case 'error':
+                        return `Error: ${state.retryCount} retries`;
+                    default:
+                        return `Queue: ${state.priority}`;
+                }
+            },
+            
+            getTimerClass(link) {
+                const state = this.videoStates[link];
+                const priority = state?.priority || 'low';
+                
+                switch (this.getVideoState(link)) {
+                    case 'loading':
+                        return `timer-display connection-${this.networkInfo.effectiveType}`;
+                    case 'loaded':
+                        return `timer-display priority-${priority} bg-green-500 text-white`;
+                    case 'error':
+                        return 'timer-display bg-red-500 text-white';
+                    default:
+                        return `timer-display priority-${priority} bg-gray-400 text-white`;
+                }
+            },
+            
+            // Performance metrics
+            getPerformanceStats() {
+                const states = Object.values(this.videoStates);
+                const loaded = states.filter(s => s.state === 'loaded').length;
+                const loading = states.filter(s => s.state === 'loading').length;
+                const errors = states.filter(s => s.state === 'error').length;
+                const avgLoadTime = states
+                    .filter(s => s.finalLoadTime > 0)
+                    .reduce((acc, s) => acc + s.finalLoadTime, 0) / 
+                    states.filter(s => s.finalLoadTime > 0).length || 0;
+                
+                return { loaded, loading, errors, avgLoadTime };
+            },
+            
+            getCacheHitRate() {
+                const total = this.performanceMonitor.cacheHits + this.performanceMonitor.cacheMisses;
+                return total > 0 ? (this.performanceMonitor.cacheHits / total * 100).toFixed(1) : '0';
+            },
+            
+            getTotalLoadTime() {
+                if (this.performanceMonitor.endTime) {
+                    return ((this.performanceMonitor.endTime - this.performanceMonitor.startTime) / 1000).toFixed(2);
+                }
+                return this.performanceMonitor.startTime ? 
+                    ((performance.now() - this.performanceMonitor.startTime) / 1000).toFixed(1) : '0.0';
+            },
+            
+            // Cleanup
+            cleanup() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                if (this.memoryMonitorInterval) clearInterval(this.memoryMonitorInterval);
+                if (this.intersectionObserver) this.intersectionObserver.disconnect();
+                if (this.loadController) this.loadController.abort();
+                
+                Object.values(this.videoStates).forEach(state => {
+                    if (state.abortController) state.abortController.abort();
+                });
+                
+                // Cleanup service worker
+                if (this.serviceWorker) {
+                    this.serviceWorker.unregister();
+                }
+            }
+        }"
+            x-init="init()"
+            x-on:beforeunload.window="cleanup()"
+            class="p-4"
+        >
+            <!-- Header -->
+            <div class="mx-auto max-w-7xl">
+                <h1 class="mb-8 font-bold text-gray-800 text-4xl text-center">
+                    🚀 Ultimate Optimized YouTube Loader
+                </h1>
+
+                <!-- Video Grid -->
+                <div class="gap-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-8">
+                    <template
+                        x-for="(link, index) in links"
+                        :key="link"
+                    >
+                        <div
+                            class="relative border-4 rounded-lg aspect-video overflow-hidden video-container"
+                            :class="{
+                            'loading-optimized': getVideoState(link) === 'loading',
+                            'border-red-400': getVideoState(link) === 'error',
+                            'border-green-400': getVideoState(link) === 'loaded',
+                            'border-blue-400': getVideoState(link) === 'loading',
+                            'border-gray-300': getVideoState(link) === 'pending'
+                        }"
+                            x-ref="videoContainer"
+                            :data-video-id="link"
+                            x-init="intersectionObserver && intersectionObserver.observe($el)"
+                        >
+                            <!-- Advanced Timer Display -->
+                            <div
+                                x-show="getVideoState(link) !== 'pending'"
+                                :class="getTimerClass(link)"
+                                x-text="getLoadingTimeText(link)"
+                            ></div>
+
+                            <!-- Thumbnail Stage -->
+                            <div
+                                x-show="!shouldShowVideo(link) && videoStates[link]?.thumbnailLoaded"
+                                class="absolute inset-0 thumbnail-container"
+                            >
+                                <img
+                                    :src="videoStates[link]?.thumbnailUrl"
+                                    class="w-full h-full object-cover progressive-load"
+                                    loading="lazy"
+                                    :alt="'YouTube video ' + link"
+                                >
+                                <div class="absolute inset-0 flex justify-center items-center bg-black bg-opacity-20">
+                                    <div class="text-white text-center">
+                                        <div class="mb-2 text-4xl">▶️</div>
+                                        <div class="text-sm">Thumbnail Loaded</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Loading State -->
+                            <div
+                                x-show="getVideoState(link) === 'loading'"
+                                class="absolute inset-0 flex justify-center items-center bg-gradient-to-br from-blue-50 to-blue-100"
+                            >
+                                <div class="text-center">
+                                    <div
+                                        class="mx-auto mb-4 border-4 border-t-transparent border-blue-500 rounded-full w-8 h-8 spinner-optimized">
+                                    </div>
+                                    <div class="font-medium text-gray-600">Loading Video...</div>
+                                    <div
+                                        class="mt-1 text-gray-400 text-sm"
+                                        x-text="`${networkInfo.effectiveType.toUpperCase()} - ${networkInfo.downlink}Mbps`"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <!-- Video Iframe -->
+                            <iframe
+                                x-show="shouldShowVideo(link)"
+                                :src="getEmbedUrl(link)"
+                                :data-video-id="link"
+                                class="w-full h-full progressive-load"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen
+                                loading="lazy"
+                            ></iframe>
+
+                            <!-- Error State -->
+                            <div
+                                x-show="getVideoState(link) === 'error'"
+                                class="absolute inset-0 flex justify-center items-center bg-red-50"
+                            >
+                                <div class="text-red-600 text-center">
+                                    <div class="mb-2 text-4xl">❌</div>
+                                    <div class="font-medium">Load Failed</div>
+                                    <div
+                                        class="mt-1 text-sm"
+                                        x-text="`${videoStates[link]?.retryCount || 0} retries`"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <!-- Pending State -->
+                            <div
+                                x-show="getVideoState(link) === 'pending'"
+                                class="absolute inset-0 flex justify-center items-center bg-gray-100"
+                            >
+                                <div class="text-gray-500 text-center">
+                                    <div class="mb-2 text-4xl">⏳</div>
+                                    <div class="font-medium">Queued</div>
+                                    <div
+                                        class="mt-1 text-sm"
+                                        x-text="`Priority: ${videoStates[link]?.priority || 'low'}`"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Advanced Performance Dashboard -->
+                <div class="mb-8 p-6 rounded-2xl dashboard">
+                    <h2 class="flex items-center mb-6 font-bold text-gray-800 text-2xl">
+                        📊 Performance Dashboard
+                        <span
+                            class="ml-auto font-normal text-gray-600 text-sm"
+                            x-text="`${getTotalLoadTime()}s elapsed`"
+                        ></span>
+                    </h2>
+
+                    <div class="gap-4 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 mb-6">
+                        <!-- Load Statistics -->
+                        <div class="bg-green-50 p-4 border-green-200 rounded-lg text-center metric-card">
+                            <div
+                                class="font-bold text-green-600 text-2xl"
+                                x-text="getPerformanceStats().loaded"
+                            ></div>
+                            <div class="text-green-700 text-sm">Loaded</div>
+                        </div>
+
+                        <div class="bg-blue-50 p-4 border-blue-200 rounded-lg text-center metric-card">
+                            <div
+                                class="font-bold text-blue-600 text-2xl"
+                                x-text="getPerformanceStats().loading"
+                            ></div>
+                            <div class="text-blue-700 text-sm">Loading</div>
+                        </div>
+
+                        <div class="bg-red-50 p-4 border-red-200 rounded-lg text-center metric-card">
+                            <div
+                                class="font-bold text-red-600 text-2xl"
+                                x-text="getPerformanceStats().errors"
+                            ></div>
+                            <div class="text-red-700 text-sm">Errors</div>
+                        </div>
+
+                        <!-- Network Info -->
+                        <div class="bg-purple-50 p-4 border-purple-200 rounded-lg text-center metric-card">
+                            <div
+                                class="font-bold text-purple-600 text-lg"
+                                x-text="networkInfo.effectiveType.toUpperCase()"
+                            ></div>
+                            <div class="text-purple-700 text-sm">Connection</div>
+                        </div>
+
+                        <!-- Cache Performance -->
+                        <div class="bg-yellow-50 p-4 border-yellow-200 rounded-lg text-center metric-card">
+                            <div
+                                class="font-bold text-yellow-600 text-lg"
+                                x-text="`${getCacheHitRate()}%`"
+                            ></div>
+                            <div class="text-yellow-700 text-sm">Cache Hit</div>
+                        </div>
+
+                        <!-- Memory Usage -->
+                        <div class="bg-indigo-50 p-4 border-indigo-200 rounded-lg text-center metric-card">
+                            <div
+                                class="font-bold text-indigo-600 text-lg"
+                                x-text="`${performanceMonitor.memoryUsage.toFixed(1)}MB`"
+                            ></div>
+                            <div class="text-indigo-700 text-sm">Memory</div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Metrics -->
+                    <div class="gap-6 grid grid-cols-1 md:grid-cols-3">
+                        <!-- Loading Strategy -->
+                        <div class="bg-white p-4 border rounded-lg metric-card">
+                            <h3 class="mb-3 font-semibold text-gray-800">🎯 Loading Strategy</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span>Max Concurrent:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="maxConcurrentLoads"
+                                    ></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Active Loads:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="concurrentLoads"
+                                    ></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Queue Length:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="loadQueue.length"
+                                    ></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Network Details -->
+                        <div class="bg-white p-4 border rounded-lg metric-card">
+                            <h3 class="mb-3 font-semibold text-gray-800">📡 Network Details</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span>Downlink:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="`${networkInfo.downlink} Mbps`"
+                                    ></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>RTT:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="`${networkInfo.rtt} ms`"
+                                    ></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Save Data:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="networkInfo.saveData ? 'Yes' : 'No'"
+                                    ></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Summary -->
+                        <div class="bg-white p-4 border rounded-lg metric-card">
+                            <h3 class="mb-3 font-semibold text-gray-800">⚡ Performance</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span>Avg Load Time:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="`${getPerformanceStats().avgLoadTime.toFixed(2)}s`"
+                                    ></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Total Bandwidth:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="`${performanceMonitor.totalBandwidth.toFixed(1)} MB`"
+                                    ></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Total Time:</span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="`${getTotalLoadTime()}s`"
+                                    ></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Progress Bar -->
+                <div class="mb-8 p-4 rounded-lg dashboard">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-medium text-gray-700 text-sm">Overall Progress</span>
+                        <span
+                            class="text-gray-500 text-sm"
+                            x-text="`${getPerformanceStats().loaded}/${links.length} videos loaded`"
+                        ></span>
+                    </div>
+                    <div class="bg-gray-200 rounded-full w-full h-2">
+                        <div
+                            class="bg-gradient-to-r from-blue-500 to-green-500 rounded-full h-2 transition-all duration-500 ease-out"
+                            :style="`width: ${(getPerformanceStats().loaded / links.length) * 100}%`"
+                        ></div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="text-gray-600 text-sm text-center">
+                    <p class="mb-2">
+                        🎬 <strong>Asynchronous Loading</strong> - Videos load in parallel for optimal performance
+                    </p>
+                    <p>
+                        💡 Features: Service Worker Caching • Network Adaptation • Priority Loading • Progressive
+                        Enhancement
+                    </p>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

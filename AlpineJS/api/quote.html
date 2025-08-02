@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/alpinejs"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Document</title>
+</head>
+
+<body>
+    <div class="flex min-h-screen justify-center items-center bg-[#5372f0]">
+        <div class="bg-white w-[500px] rounded-[10px]" x-data="{content: '', author: '',
+                refresh(){
+                    window.location.reload();
+                }
+                    }" x-init="fetch('https://api.quotable.io/random')
+                        .then(response => response.json())
+                        .then(data => {
+                            content = data.content
+                            author = data.author
+                        })
+                ">
+            <h2 class="text-center px-0 py-[30px]">Quote for the day</h2>
+            <div class="min-h-[140px] pt-0 pb-5 px-[30px] border-b-[#5372f0] border-b border-solid">
+                <blockquote x-text="content"></blockquote>
+                <p class="text-right text-sm italic pt-5" x-text="'--- ' + author"></p>
+            </div>
+            <button
+                class="block bg-[#5372f0] text-white cursor-pointer mx-auto my-5 px-5 py-2.5 rounded-[25px] border-[none] hover:bg-[#204dff]"
+                @click="refresh">New Quote</button>
+        </div>
+    </div>
+</body>
+
+</html>

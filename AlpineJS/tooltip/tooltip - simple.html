@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <!-- <div
+            x-data="{
+                show:false,
+                title: 'pop header',
+                message: 'this is <b>the message</b>',
+                popup(){
+                    console.log(this.$refs.button, this.$refs.popover)
+                    this.show=!this.show
+                }
+            }"
+            class="flex items-center justify-center h-screen"
+        >
+            <div class="relative flex justify-center">
+                <button
+                    x-ref="button"
+                    @mouseenter="popup()"
+                    class="rounded-xl px-5 py-2 text-white bg-pink-500 shadow"
+                >click</button>
+                <div
+                    x-ref="popover"
+                    x-show="show"
+                    x-transition
+                    class="bottom-full rounded-xl absolute w-64 p-5 my-2 space-y-3 shadow-xl"
+                >
+                    <div class="flex justify-between">
+                        <h1 x-text="title">Title</h1>
+                        <button @click="show=false">&cross;</button>
+                    </div>
+                    <p x-html="message"></p>
+                </div>
+            </div>
+        </div> -->
+        <div
+            class="flex items-center justify-center h-screen"
+            id="1"
+            x-data="{tooltip: false}"
+        >
+            <div
+                id="11"
+                class="relative"
+            ><button
+                    @mouseover="tooltip = true"
+                    @mouseleave="tooltip = false"
+                    class="hover:bg-neutral-300 px-7 rounded-xl py-3 text-lg font-semibold border-2 border-gray-400 border-solid"
+                >Hover
+                    me!</button>
+                <div
+                    x-show="tooltip"
+                    class="bottom-[110%] z-10 absolute bg-slate-700 p-3 rounded-xl w-48 text-center text-white"
+                    id="12"
+                >Lorem ipsum dolor, sit amet consectetur adipisicing elit.</div>
+            </div>
+        </div>
+    </body>
+
+</html>

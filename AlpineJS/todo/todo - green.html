@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <style>
+            [x-cloak] {
+                display: none !important;
+            }
+        </style>
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{
+                    items: [],
+                    task: '',
+                }"
+            class="bg-lime-500 mx-auto my-20 scrollbar-thumb-lime-700 rounded-lg scrollbar-thumb-rounded-full scrollbar-track-rounded-full w-96 h-auto h-auto overflow-y-scroll scrollbar-thin scrollbar-track-lime-900"
+        >
+            <div
+                x-data="{add(){
+                        this.items.push(task),
+                        this.task=''
+                    }}"
+                class="flex bg-green-600 p-3 rounded-t-lg w-full h-14"
+            >
+                <input
+                    x-model="task"
+                    @keyup.enter="add()"
+                    placeholder="Type your Tasks..."
+                    type="text"
+                    class="p-3 rounded-l-lg w-10/12 focus:outline-lime-500"
+                >
+                <button
+                    @click="add()"
+                    class="bg-lime-300 shadow-md border-l-4 border-l-green-600 rounded-r-lg w-2/12 h-auto font-bold text-white"
+                >+</button>
+            </div>
+            <template
+                x-for="item in items"
+                :key="item"
+            >
+                <div
+                    class="flex gap-5 border-green-800 bg-lime-600 shadow-lg shadow-white mx-3 my-2 px-3 py-2 border-l-4 rounded h-auto text-white">
+                    <p
+                        x-text="item"
+                        class="w-4/5"
+                    >Lorem</p>
+                    <button
+                        @click="items = items.filter(i => i !== item)"
+                        class="text-white"
+                    >X</button>
+                </div>
+            </template>
+        </div>
+    </body>
+
+</html>

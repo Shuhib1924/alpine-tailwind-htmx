@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Drag and Drop Boxes</title>
+    </head>
+
+    <body>
+        <div
+            class="gap-8 grid grid-cols-2 p-8"
+            x-data="{
+        box1: [
+            {id: 1, name: 'item 1'},
+            {id: 2, name: 'item 2'},
+            {id: 3, name: 'item 3'}
+        ],
+        box2: [
+            {id: 4, name: 'item 4'},
+            {id: 5, name: 'item 5'},
+            {id: 6, name: 'item 6'}
+        ],
+        dragItem: null,
+        dropItem: null,
+        dragBox: null,
+        dropBox: null
+    }"
+        >
+            <div
+                id="a"
+                class="bg-blue-100 shadow-md p-4 rounded-lg"
+                @dragover.prevent
+                @dragenter="dropBox = 'box1'"
+                @drop.prevent.stop="
+                if(dragBox != dropBox){
+                    if(dropItem != null){
+                        const selected = dragBox === 'box1' ? box1[dragItem] : box2[dragItem];
+                        dragBox === 'box1' ? box1.splice(dragItem, 1) : box2.splice(dragItem, 1);
+                        box1.splice(dropItem, 0, selected)
+                    } else {
+                        const selected = dragBox === 'box1' ? box1[dragItem] : box2[dragItem];
+                        dragBox === 'box1' ? box1.splice(dragItem, 1) : box2.splice(dragItem, 1);
+                        box1.push(selected)
+                    }
+                } else if(dragBox == dropBox){
+                    if(dropItem != null){
+                        const selected = box1[dragItem];
+                        box1.splice(dragItem, 1);
+                        box1.splice(dropItem, 0, selected)
+                    } else{
+                        const selected = box1[dragItem];
+                        box1.splice(dragItem, 1);
+                        box1.push(selected)
+                    }
+                }
+                dragItem = null;
+                dragBox = null;
+                dropItem = null;
+                dropBox = null;
+            "
+            >
+                <h2 class="mb-4 font-bold text-xl">Box 1</h2>
+                <ul class="space-y-3">
+                    <template
+                        x-for="item, index in box1"
+                        :key="item.id"
+                    >
+                        <li
+                            class="bg-blue-500 p-3 rounded-lg text-center text-white cursor-move"
+                            x-text="item.name"
+                            draggable="true"
+                            @dragstart="dragItem = index; dragBox = 'box1'"
+                            @dragend="dragItem = null; dragBox = null"
+                            @dragenter="dropItem = index"
+                            @dragleave="dropItem = null"
+                        >
+                        </li>
+                    </template>
+                </ul>
+            </div>
+            <div
+                id="b"
+                class="bg-green-100 shadow-md p-4 rounded-lg"
+                @dragover.prevent
+                @dragenter="dropBox='box2'"
+                @drop.prevent.stop="
+                if(dragBox != dropBox){
+                    if(dropItem != null){
+                        const selected = dragBox === 'box1' ? box1[dragItem] : box2[dragItem];
+                        dragBox === 'box1' ? box1.splice(dragItem, 1) : box2.splice(dragItem, 1);
+                        box2.splice(dropItem, 0, selected)
+                    } else {
+                        const selected = dragBox === 'box1' ? box1[dragItem] : box2[dragItem];
+                        dragBox === 'box1' ? box1.splice(dragItem, 1) : box2.splice(dragItem, 1);
+                        box2.push(selected)
+                    }
+                } else if(dragBox == dropBox){
+                    if(dropItem != null){
+                        const selected = box2[dragItem];
+                        box2.splice(dragItem, 1);
+                        box2.splice(dropItem, 0, selected)
+                    } else{
+                        const selected = box2[dragItem];
+                        box2.splice(dragItem, 1);
+                        box2.push(selected)
+                    }
+                }
+                dragItem = null;
+                dragBox = null;
+                dropItem = null;
+                dropBox = null;
+            "
+            >
+                <h2 class="mb-4 font-bold text-xl">Box 2</h2>
+                <ul class="space-y-3">
+                    <template
+                        x-for="item, index in box2"
+                        :key="item.id"
+                    >
+                        <li
+                            class="bg-green-500 p-3 rounded-lg text-center text-white cursor-move"
+                            x-text="item.name"
+                            draggable="true"
+                            @dragstart="dragItem = index; dragBox = 'box2'"
+                            @dragend="dragItem = null; dragBox = null"
+                            @dragenter="dropItem = index"
+                            @dragleave="dropItem = null"
+                        >
+                        </li>
+                    </template>
+                </ul>
+            </div>
+            <div class="col-span-2 bg-yellow-100 p-5 rounded-lg text-yellow-500">
+                <div x-text="`dragItem: ${dragItem} | dropItem: ${dropItem}`"></div>
+                <div x-text="`dragBox: ${dragBox} | dropBox: ${dropBox}`"></div>
+            </div>
+        </div>
+    </body>
+
+</html>

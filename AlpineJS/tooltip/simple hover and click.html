@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="flex items-center justify-center min-h-screen gap-5">
+            <div
+                x-data="{ tooltip: false}"
+                class="relative"
+            >
+                <!-- tooltip button -->
+                <button
+                    class="hover:bg-neutral-300 px-7 rounded-xl py-3 text-lg font-semibold border-2 border-gray-400 border-solid cursor-pointer"
+                    x-on:mouseover="tooltip = true"
+                    x-on:mouseleave="tooltip = false"
+                >
+                    Hover me!
+                </button>
+                <!-- tooltip text-->
+                <div
+                    class="after:top-full bottom-[120%] after:left-2/4 z-10 absolute after:absolute after:content-[''] after:border-[5px] after:border-[black_transparent_transparent_transparent] bg-black after:ml-[-5px] p-2.5 after:border-solid rounded w-28 text-center text-sm text-white"
+                    x-show="tooltip"
+                >
+                    This is a tooltip!
+                </div>
+            </div>
+
+
+            <!-- Tooltip 2 Component -->
+            <div
+                x-data="{ tooltip: false}"
+                class="relative"
+            >
+                <!-- tooltip button -->
+                <button
+                    x-on:click="tooltip = !tooltip"
+                    class="hover:bg-neutral-300 px-7 rounded-xl py-3 text-lg font-semibold border-2 border-gray-400 border-solid cursor-pointer"
+                >
+                    Click me!
+                </button>
+                <!-- tooltip text-->
+                <div
+                    class="after:top-full bottom-[120%] after:left-2/4 z-10 absolute after:absolute after:content-[''] after:border-[5px] after:border-[black_transparent_transparent_transparent] bg-black after:ml-[-5px] p-2.5 after:border-solid rounded w-28 text-center text-sm text-white"
+                    x-show="tooltip"
+                >
+                    This is a tooltip!
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

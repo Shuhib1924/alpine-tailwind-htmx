@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    <title>Sequential YouTube Loader</title>
+  </head>
+  <body>
+    <div 
+      x-data="{
+        links : ['rCP983diVSc', 'Rh0HtyKPvQE', 'Z5YwFH-21lg', '4F1dbot6a8A'],
+        loaded: [],
+        async loadVideosSequentially() {
+          for (let i = 0; i < this.links.length; i++) {
+            this.loaded.push(false); // Slot for this video
+            await this.showNext(i)
+          }
+        },
+        showNext(idx) {
+          return new Promise((resolve) => {
+            this.loaded.splice(idx, 1, true);
+            // Wait for iframe to fire 'load' event
+            this.$nextTick(() => {
+              const frame = document.getElementById('yt_' + idx)
+              if (frame) {
+                frame.onload = () => resolve();
+              } else {
+                // If somehow not found, resolve after short delay
+                setTimeout(resolve, 1200);
+              }
+            });
+          });
+        }
+      }"
+      x-init="loadVideosSequentially()"
+      class="place-content-center gap-4 grid grid-cols-2 h-screen"
+    >
+      <template x-for="(link,idx) in links" :key="link">
+        <div class="relative flex justify-center items-center border-4 border-green-400 w-1/2 aspect-video overflow-hidden">
+          <template x-if="loaded[idx]">
+            <iframe
+              :id="'yt_' + idx"
+              :src="`https://www.youtube-nocookie.com/embed/${link}?showinfo=0&autoplay=1&mute=1&playlist=${link}&loop=1&start=40&end=43&color=white&controls=0&modestbranding=0&playsinline=0&rel=0&enablejsapi=1`"
+              class="opacity-50 w-full h-full pointer-events-none"
+              frameborder="0"
+              allowfullscreen
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            ></iframe>
+          </template>
+        </div>
+      </template>
+    </div>
+  </body>
+</html>

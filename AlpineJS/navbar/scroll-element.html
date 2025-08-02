@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Document</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+
+        <style type="text/tailwindcss">
+            @layer compontents {
+                .c1{@apply text-red-500;}
+                .c2{@apply text-blue-500;}
+                .c3{@apply text-green-500;}
+                .sections {
+                @apply overflow-auto h-screen scroll-smooth;
+                -ms-scroll-snap-type: y mandatory;
+                scroll-snap-type: y mandatory;
+                -webkit-overflow-scrolling: touch;
+                }
+                .sections > div {
+                @apply snap-center;
+                }
+            }
+        </style>
+        <script>
+            document.addEventListener('alpine:init', () => {
+                Alpine.store('darkMode', {
+                    init() {
+                        this.on = window.matchMedia('(prefers-color-scheme: dark)').matches
+                    },
+
+                    on: false,
+
+                    toggle() {
+                        this.on = !this.on
+                    }
+                })
+            })
+        </script>
+    </head>
+
+    <body
+        class="bg-gray-100 p-20"
+        x-data="{
+            fixedCircle: false,
+            scrollNumber: 0,
+            stopPoint: $refs.stop.offsetTop,
+            startPoint: $refs.start.offsetTop
+        }"
+        @scroll.window="
+            scrollNumber = window.pageYOffset,
+            stopPoint = $refs.stop.offsetTop,
+            fixedCircle = (scrollNumber > startPoint && scrollNumber < stopPoint) ? true : false,
+            (scrollNumber > stopPoint) ? ($refs.circle.style.transform = `translateY(${stopPoint - startPoint}px)`) : ($refs.circle.style.transform = `translateY(0px)`)
+        "
+    >
+        <h1 class="font-bold text-5xl text-center">Scrolling Example</h1>
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+        <div
+            class="flex justify-center"
+            x-ref="start"
+        >
+            <div
+                x-ref="circle"
+                class="flex flex-col justify-center items-center bg-blue-500 rounded-full w-52 h-52 text-white"
+                :class="fixedCircle ? 'fixed top-0' : 'absolute' "
+            >
+                Circle
+                <div x-text="scrollNumber"></div>
+                <div x-text="stopPoint"></div>
+            </div>
+        </div>
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+        <div
+            class="flex justify-between mt-52"
+            x-ref="stop"
+        >
+            <div class="bg-red-400 w-52 h-52"></div>
+            <div class="bg-red-400 w-52 h-52"></div>
+        </div>
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+        <div class="flex justify-between mt-52">
+            <div class="bg-gray-200 w-52 h-52"></div>
+            <div class="bg-gray-200 w-52 h-52"></div>
+        </div>
+
+    </body>
+
+</html>

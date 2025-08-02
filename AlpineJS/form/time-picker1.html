@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="timeData()">
+            <label for="time-id">Time: </label>
+            <input
+                type="time"
+                name="time"
+                id="time-id"
+                @change="check()"
+                x-model="select"
+            >
+            <p
+                x-show="notification"
+                x-text="message"
+                style="color: red;"
+            ></p>
+        </div>
+        <script>
+            /*************  ✨ Codeium Command ⭐  *************/
+            /**
+             * Provides a data structure for managing time selection and notifications.
+             *
+             * Properties:
+             * - select: A string representing the selected time in 'HH:mm' format.
+             * - notification: A boolean indicating whether a notification message should be displayed.
+             * - message: A string containing the notification message to be displayed.
+             *
+             * Methods:
+             * - check: Validates the selected time against the current time and predefined constraints.
+             *     - Sets a notification and message if the selected time is in the past, after 8 PM, or before 8 AM.
+             *     - Clears the notification and sets a thank you message if the selected time is valid.
+             */
+            /******  3e497872-09c9-4367-893a-50cd1f9febfb  *******/
+            function timeData() {
+                return {
+                    select: '',
+                    notification: false,
+                    message: '',
+                    check() {
+                        const current = new Date();
+                        const selectedDate = new Date();
+                        const [hours, minutes] = this.select.split(':');
+                        selectedDate.setHours(hours, minutes);
+
+                        if (selectedDate < current) {
+                            this.notification = true;
+                            this.message = 'Selected time cannot be in the past.';
+                        } else if (selectedDate.getHours() >= 20) {
+                            this.notification = true;
+                            this.message = 'Selected time cannot be after 20.';
+                        } else if (selectedDate.getHours() <= 8) {
+                            this.notification = true;
+                            this.message = 'Selected time cannot be before 8 AM.';
+                        } else {
+                            this.notification = true;
+                            this.message = 'thanks for choosing time';
+                        }
+                    }
+                }
+            }
+        </script>
+    </body>
+
+</html>

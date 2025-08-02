@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{expanded:false}"
+            class="mx-auto my-12 w-64"
+        >
+            <p
+                :class="{'line-clamp-none': expanded}"
+                class="bg-blue-100 line-clamp-4 p-4 transition-all"
+            >Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Aperiam
+                totam voluptatum autem eos facere
+                quibusdam repudiandae laboriosam ab temporibus est odit, labore, nemo animi perspiciatis voluptate?
+                Animi, beatae eveniet, nesciunt aspernatur illo laboriosam reiciendis corrupti consectetur sit officia
+                distinctio unde quidem eligendi accusantium magni voluptate, placeat inventore voluptates. Incidunt eos
+                pariatur maxime ipsam quo hic repellendus? Delectus qui aperiam eum fuga excepturi expedita, at quas,
+                reprehenderit ea aliquid, minima dicta optio distinctio consequuntur. Maiores commodi doloribus modi
+                autem ut asperiores iste molestias, iusto ipsa! Dolorem similique provident, facere numquam error,
+                quidem laboriosam, tempore facilis qui officiis perspiciatis. Commodi nisi fuga illo ea eum tempore?
+                Vitae odio, labore illo exercitationem distinctio eius totam laudantium deserunt, soluta temporibus
+                dolore, doloribus at repellendus fugit ut molestiae! Nihil vero eligendi consectetur! Eaque debitis
+                ratione aspernatur eius cupiditate, perferendis, optio consequatur eveniet expedita, aperiam beatae
+                provident repellat distinctio! Ut vero atque odit ratione illo ipsa quas libero asperiores debitis,
+                quaerat tenetur quos doloremque dolorem accusantium praesentium eius voluptas soluta repudiandae
+                molestias hic veniam fugiat, corporis ea. Nemo adipisci consequuntur facilis earum facere amet aliquid
+                omnis voluptas eveniet, beatae temporibus, voluptatum rem! Provident, error facilis. Itaque asperiores
+                mollitia placeat impedit, pariatur quas commodi. Ad totam quis laborum eaque nisi distinctio molestias,
+                eum consequatur dicta explicabo consequuntur non ducimus quibusdam veniam odio dolor itaque nulla porro
+                neque rem ea architecto temporibus atque libero? Modi quas quia dolor, officiis amet maiores libero iste
+                obcaecati vitae quo! Eligendi beatae qui nihil ipsa dolorem explicabo harum quaerat rerum officia
+                possimus. Nobis optio repudiandae illum illo rem, aliquam fuga alias quam atque doloribus quisquam quos
+                eum ipsa natus officia eligendi modi! Dolore amet aliquam vitae commodi voluptatum suscipit laudantium
+                eveniet maxime officiis? Eos facilis distinctio earum deleniti animi quisquam quis officiis
+                consequuntur. Impedit unde, facilis sit sed quod aspernatur dicta! Tempora reiciendis assumenda iusto
+                rem. Itaque ipsa dicta tempore fuga magni asperiores minima nesciunt enim, fugiat modi alias temporibus
+                voluptatum eum dolore recusandae esse neque assumenda? Impedit, facere doloremque assumenda corrupti
+                voluptatem excepturi laboriosam veniam officiis ullam fugit adipisci ducimus natus dolore cum modi
+                tenetur debitis, accusamus ea unde illo aut cupiditate amet harum quidem? Natus, quaerat et doloremque
+                eaque commodi laudantium blanditiis animi id iste? Veniam nesciunt voluptates blanditiis vitae, aperiam
+                facilis sunt vero aliquid nulla excepturi ipsa quisquam possimus nam fugit amet est tempora fuga tenetur
+                consequuntur libero numquam sit voluptatibus praesentium! Amet voluptatem possimus neque sit rem ex.</p>
+            <button
+                @click="expanded = !expanded"
+                x-text="expanded ? 'Collapse' : 'Expand'"
+                class="bg-blue-300 w-full text-white"
+            ></button>
+        </div>
+    </body>
+
+</html>

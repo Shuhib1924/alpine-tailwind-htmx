@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced YouTube Concurrent Loader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.10/cdn.min.js" defer></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="mx-auto px-4 py-8 container" x-data="{
+        videoIds: ['rCP983diVSc', 'Rh0HtyKPvQE', 'Z5YwFH-21lg', '4F1dbot6a8A', '_VrSaS1kfq8'],
+        videos: {},
+        
+        // Concurrent tracking
+        currentConcurrent: 0,
+        maxConcurrent: 0,
+        concurrentHistory: [],
+        
+        // Performance stats
+        stats: {
+            totalStarted: 0,
+            totalCompleted: 0,
+            totalErrors: 0,
+            sessionStartTime: null,
+            sessionDuration: 0,
+            avgLoadTime: 0,
+            totalLoadTime: 0
+        },
+        
+        // Timeline data
+        timelineData: [],
+        
+        init() {
+            this.stats.sessionStartTime = performance.now();
+            
+            // Initialize video states
+            this.videoIds.forEach(id => {
+                this.videos[id] = {
+                    id: id,
+                    state: 'ready',
+                    startTime: null,
+                    endTime: null,
+                    loadDuration: 0,
+                    embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&mute=1&controls=1&rel=0&playsinline=1`
+                };
+            });
+            
+            // Start all videos loading immediately
+            this.startAllVideos();
+            
+            // Update session duration every 100ms
+            setInterval(() => {
+                this.updateSessionDuration();
+            }, 100);
+        },
+        
+        startAllVideos() {
+            this.videoIds.forEach(id => {
+                this.startVideoLoading(id);
+            });
+        },
+        
+        startVideoLoading(id) {
+            const video = this.videos[id];
+            if (video.state === 'ready') {
+                video.state = 'loading';
+                video.startTime = performance.now();
+                
+                // Update concurrent tracking
+                this.incrementConcurrent();
+                this.stats.totalStarted++;
+                
+                // Record timeline event
+                this.recordTimelineEvent('start', id);
+            }
+        },
+        
+        onVideoLoaded(id) {
+            const video = this.videos[id];
+            if (video.state === 'loading') {
+                video.endTime = performance.now();
+                video.loadDuration = (video.endTime - video.startTime) / 1000;
+                video.state = 'loaded';
+                
+                // Update concurrent tracking
+                this.decrementConcurrent();
+                this.stats.totalCompleted++;
+                this.updatePerformanceStats();
+                
+                // Record timeline event
+                this.recordTimelineEvent('complete', id);
+            }
+        },
+        
+        onVideoError(id) {
+            const video = this.videos[id];
+            if (video.state === 'loading') {
+                video.endTime = performance.now();
+                video.loadDuration = (video.endTime - video.startTime) / 1000;
+                video.state = 'error';
+                
+                // Update concurrent tracking
+                this.decrementConcurrent();
+                this.stats.totalErrors++;
+                
+                // Record timeline event
+                this.recordTimelineEvent('error', id);
+            }
+        },
+        
+        incrementConcurrent() {
+            this.currentConcurrent++;
+            if (this.currentConcurrent > this.maxConcurrent) {
+                this.maxConcurrent = this.currentConcurrent;
+            }
+            this.recordConcurrentChange();
+        },
+        
+        decrementConcurrent() {
+            this.currentConcurrent = Math.max(0, this.currentConcurrent - 1);
+            this.recordConcurrentChange();
+        },
+        
+        recordConcurrentChange() {
+            const timestamp = performance.now() - this.stats.sessionStartTime;
+            this.concurrentHistory.push({
+                timestamp: timestamp / 1000, // Convert to seconds
+                count: this.currentConcurrent,
+                maxReached: this.maxConcurrent
+            });
+        },
+        
+        recordTimelineEvent(type, videoId) {
+            const timestamp = performance.now() - this.stats.sessionStartTime;
+            this.timelineData.push({
+                timestamp: timestamp / 1000,
+                type: type,
+                videoId: videoId,
+                concurrent: this.currentConcurrent
+            });
+        },
+        
+        updatePerformanceStats() {
+            const completedVideos = Object.values(this.videos).filter(v => v.state === 'loaded');
+            if (completedVideos.length > 0) {
+                this.stats.totalLoadTime = completedVideos.reduce((sum, v) => sum + v.loadDuration, 0);
+                this.stats.avgLoadTime = this.stats.totalLoadTime / completedVideos.length;
+            }
+        },
+        
+        updateSessionDuration() {
+            this.stats.sessionDuration = (performance.now() - this.stats.sessionStartTime) / 1000;
+        },
+        
+        formatTime(seconds) {
+            return seconds ? seconds.toFixed(2) + 's' : '0.00s';
+        },
+        
+        getStateColor(state) {
+            switch(state) {
+                case 'ready': return 'border-gray-300 bg-gray-50';
+                case 'loading': return 'border-blue-400 bg-blue-50';
+                case 'loaded': return 'border-green-400 bg-green-50';
+                case 'error': return 'border-red-400 bg-red-50';
+                default: return 'border-gray-300 bg-gray-50';
+            }
+        },
+        
+        getProgressPercentage() {
+            return ((this.stats.totalCompleted + this.stats.totalErrors) / this.videoIds.length) * 100;
+        },
+        
+        getConcurrentActivityColor() {
+            if (this.currentConcurrent === 0) return 'text-gray-600';
+            if (this.currentConcurrent === this.maxConcurrent) return 'text-red-600 animate-pulse';
+            if (this.currentConcurrent >= this.maxConcurrent * 0.8) return 'text-orange-600';
+            return 'text-blue-600';
+        },
+        
+        getTimelineEvents() {
+            return this.timelineData.slice(-10); // Show last 10 events
+        },
+        
+        getConcurrentHistoryPoints() {
+            return this.concurrentHistory.slice(-20); // Show last 20 points for timeline
+        }
+    }" x-init="init()">
+    
+        <!-- Header -->
+        <div class="mb-8 text-center">
+            <h1 class="mb-2 font-bold text-gray-800 text-4xl">🚀 Enhanced YouTube Concurrent Loader</h1>
+            <p class="text-gray-600">Real-time concurrent loading tracking with timeline visualization</p>
+        </div>
+        
+        <!-- Real-Time Concurrent Dashboard -->
+        <div class="bg-white shadow-lg mb-8 p-6 rounded-xl">
+            <h2 class="flex items-center mb-6 font-bold text-gray-800 text-2xl">
+                📊 Live Concurrent Loading Dashboard
+                <span class="bg-blue-100 ml-auto px-3 py-1 rounded-full font-normal text-blue-600 text-sm" 
+                      x-text="'⏱️ ' + formatTime(stats.sessionDuration) + ' session'"></span>
+            </h2>
+            
+            <!-- Primary Concurrent Metrics -->
+            <div class="gap-6 grid grid-cols-1 md:grid-cols-3 mb-8">
+                <!-- Current Concurrent Loading -->
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg p-6 rounded-xl text-white text-center">
+                    <div class="mb-2 font-bold text-5xl" 
+                         :class="getConcurrentActivityColor()"
+                         x-text="currentConcurrent"></div>
+                    <div class="mb-1 font-semibold text-xl">Currently Loading</div>
+                    <div class="text-blue-100 text-sm">Real-time iframe count</div>
+                    <div class="flex justify-center mt-3">
+                        <div class="flex space-x-1">
+                            <template x-for="i in 5" :key="i">
+                                <div class="rounded-full w-3 h-3"
+                                     :class="i <= currentConcurrent ? 'bg-white animate-pulse' : 'bg-blue-300'"></div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Maximum Concurrent Reached -->
+                <div class="bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg p-6 rounded-xl text-white text-center">
+                    <div class="mb-2 font-bold text-5xl" x-text="maxConcurrent"></div>
+                    <div class="mb-1 font-semibold text-xl">Peak Concurrent</div>
+                    <div class="text-purple-100 text-sm">Maximum reached</div>
+                    <div class="mt-3">
+                        <div class="font-semibold text-lg" 
+                             x-text="currentConcurrent === maxConcurrent && currentConcurrent > 0 ? '🔥 AT PEAK!' : '📈 Tracking'"></div>
+                    </div>
+                </div>
+                
+                <!-- Concurrent Timeline Activity -->
+                <div class="bg-gradient-to-br from-green-500 to-green-600 shadow-lg p-6 rounded-xl text-white text-center">
+                    <div class="mb-2 font-bold text-3xl" x-text="concurrentHistory.length"></div>
+                    <div class="mb-1 font-semibold text-xl">Timeline Events</div>
+                    <div class="text-green-100 text-sm">Concurrent changes</div>
+                    <div class="mt-3">
+                        <div class="text-sm">
+                            <span x-text="timelineData.filter(e => e.type === 'start').length"></span> starts • 
+                            <span x-text="timelineData.filter(e => e.type === 'complete').length"></span> completed
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Concurrent Loading Timeline Visualization -->
+            <div class="bg-gray-50 mb-6 p-6 rounded-lg">
+                <h3 class="mb-4 font-semibold text-gray-800 text-lg">📈 Concurrent Loading Timeline</h3>
+                <div class="relative bg-white border rounded h-24 overflow-hidden">
+                    <!-- Timeline Grid -->
+                    <div class="absolute inset-0 flex justify-start items-end pr-2 pl-2">
+                        <template x-for="(point, index) in getConcurrentHistoryPoints()" :key="index">
+                            <div class="flex flex-1 justify-center items-end mx-px">
+                                <div class="bg-blue-500 rounded-t w-full transition-all duration-300"
+                                     :style="`height: ${point.count * 20}px; min-height: ${point.count > 0 ? '4px' : '0px'}`"
+                                     :title="`Time: ${point.timestamp.toFixed(1)}s, Concurrent: ${point.count}`"></div>
+                            </div>
+                        </template>
+                    </div>
+                    <!-- Y-axis labels -->
+                    <div class="top-0 left-0 absolute flex flex-col justify-between pr-1 h-full text-gray-500 text-xs">
+                        <span x-text="maxConcurrent"></span>
+                        <span>0</span>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-2 text-gray-500 text-xs">
+                    <span>Timeline Start</span>
+                    <span>Current Time</span>
+                </div>
+            </div>
+            
+            <!-- Performance Statistics Grid -->
+            <div class="gap-4 grid grid-cols-2 md:grid-cols-4 mb-6">
+                <div class="bg-blue-50 p-4 border border-blue-200 rounded-lg text-center">
+                    <div class="font-bold text-blue-600 text-2xl" x-text="stats.totalStarted"></div>
+                    <div class="font-medium text-blue-700 text-sm">Videos Started</div>
+                </div>
+                
+                <div class="bg-green-50 p-4 border border-green-200 rounded-lg text-center">
+                    <div class="font-bold text-green-600 text-2xl" x-text="stats.totalCompleted"></div>
+                    <div class="font-medium text-green-700 text-sm">Completed</div>
+                </div>
+                
+                <div class="bg-red-50 p-4 border border-red-200 rounded-lg text-center">
+                    <div class="font-bold text-red-600 text-2xl" x-text="stats.totalErrors"></div>
+                    <div class="font-medium text-red-700 text-sm">Errors</div>
+                </div>
+                
+                <div class="bg-purple-50 p-4 border border-purple-200 rounded-lg text-center">
+                    <div class="font-bold text-purple-600 text-lg" x-text="formatTime(stats.avgLoadTime)"></div>
+                    <div class="font-medium text-purple-700 text-sm">Avg Load Time</div>
+                </div>
+            </div>
+            
+            <!-- Recent Timeline Events -->
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="mb-3 font-semibold text-gray-800">🔄 Recent Loading Events</h3>
+                <div class="space-y-2 max-h-32 overflow-y-auto">
+                    <template x-for="event in getTimelineEvents().reverse()" :key="event.timestamp">
+                        <div class="flex justify-between items-center bg-white p-2 border rounded text-sm">
+                            <div class="flex items-center space-x-2">
+                                <span x-text="event.type === 'start' ? '🚀' : event.type === 'complete' ? '✅' : '❌'"></span>
+                                <span class="font-medium" x-text="'Video ' + event.videoId.substring(0, 8)"></span>
+                                <span class="text-gray-600" x-text="event.type"></span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-500 text-xs">
+                                <span x-text="formatTime(event.timestamp)"></span>
+                                <span class="font-medium text-blue-600" x-text="'(' + event.concurrent + ' concurrent)'"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video Grid -->
+        <div class="gap-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-8">
+            <template x-for="id in videoIds" :key="id">
+                <div class="shadow-lg hover:shadow-xl rounded-xl overflow-hidden transition-all duration-300"
+                     :class="getStateColor(videos[id].state)">
+                    
+                    <!-- Video Container -->
+                    <div class="relative bg-black aspect-video">
+                        <!-- Loading State -->
+                        <template x-if="videos[id].state === 'loading'">
+                            <div class="z-10 absolute inset-0 flex justify-center items-center bg-blue-50">
+                                <div class="text-center">
+                                    <div class="mx-auto mb-4 border-b-2 border-blue-600 rounded-full w-12 h-12 animate-spin"></div>
+                                    <div class="font-medium text-blue-700">Loading iframe...</div>
+                                    <div class="mt-1 text-blue-600 text-sm" 
+                                         x-text="'Loading: ' + formatTime((Date.now() - (videos[id].startTime + stats.sessionStartTime)) / 1000)"></div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- Error State -->
+                        <template x-if="videos[id].state === 'error'">
+                            <div class="z-10 absolute inset-0 flex justify-center items-center bg-red-50">
+                                <div class="text-red-600 text-center">
+                                    <div class="mb-2 text-4xl">❌</div>
+                                    <div class="font-medium">Load Failed</div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- YouTube iframe -->
+                        <iframe class="w-full h-full" 
+                                :src="videos[id].embedUrl"
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen
+                                @load="onVideoLoaded(id)"
+                                @error="onVideoError(id)"></iframe>
+                    </div>
+                    
+                    <!-- Video Info -->
+                    <div class="bg-white p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-semibold text-gray-800 text-sm">ID: <span x-text="id"></span></h3>
+                            <span class="px-2 py-1 rounded-full font-medium text-xs"
+                                  :class="{
+                                      'bg-gray-200 text-gray-700': videos[id].state === 'ready',
+                                      'bg-blue-200 text-blue-700': videos[id].state === 'loading',
+                                      'bg-green-200 text-green-700': videos[id].state === 'loaded',
+                                      'bg-red-200 text-red-700': videos[id].state === 'error'
+                                  }"
+                                  x-text="videos[id].state.toUpperCase()"></span>
+                        </div>
+                        
+                        <!-- Timing Information -->
+                        <div class="space-y-1 text-gray-600 text-sm">
+                            <template x-if="videos[id].state === 'loaded' || videos[id].state === 'error'">
+                                <div class="flex justify-between">
+                                    <span>Load Time:</span>
+                                    <span class="font-mono font-bold" 
+                                          :class="videos[id].state === 'loaded' ? 'text-green-600' : 'text-red-600'"
+                                          x-text="formatTime(videos[id].loadDuration)"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-gray-600 text-sm text-center">
+            <p class="mb-2">
+                🎯 <strong>Real-Time Concurrent Loading Tracker</strong> - Live monitoring of simultaneous iframe loads
+            </p>
+            <p>
+                💡 Features: Live concurrent counter • Peak tracking • Timeline visualization • Performance metrics
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+

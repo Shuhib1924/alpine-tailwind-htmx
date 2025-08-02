@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Accordion Section </title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+    </head>
+
+    <body>
+        <!-- <div class="font-bold text-3xl">Accordion </div> -->
+
+        <!-- Main Component -->
+        <div
+            x-data="{state:3}"
+            class="flex flex-col justify-center items-center space-y-7 bg-blue-50 min-h-screen"
+        >
+
+            <div class="font-bold text-3xl"> FAQ Section</div>
+
+            <!-- Accordion Component -->
+            <div class="bg-white p-5 border rounded-xl w-[500px] md:w-[700px] duration-500">
+
+                <!-- Question 1 -->
+                <div
+                    name="questionContainer"
+                    @click="state=1"
+                    class="flex flex-col hover:bg-zinc-100 p-3 border-b rounded-lg cursor-pointer"
+                >
+                    <!-- Question Text and Icon -->
+                    <div class="flex justify-between items-center group">
+                        <h3 class="font-bold">Question 1</h3>
+                        <div class="group-hover:bg-gray-500 group-hover: rounded-full">
+                            <svg
+                                class="w-6 h-6 text-gray-800 dark:text-white"
+                                aria-hidden="true"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke="currentColor"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="m8 7 4 4 4-4m-8 6 4 4 4-4"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Answer -->
+                    <div
+                        x-show="state==1"
+                        name="answer"
+                        class="mt-2 p-3 rounded-b-lg"
+                    > Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ipsam facilis esse unde non hic vero
+                        iure ut explicabo, neque exercitationem! </div>
+                </div>
+                <!-- Question 2 -->
+                <div
+                    name="questionContainer"
+                    @click="state=2"
+                    class="flex flex-col hover:bg-zinc-100 p-3 border-b rounded-lg cursor-pointer"
+                >
+                    <!-- Question Text and Icon -->
+                    <div class="flex justify-between items-center group">
+                        <h3 class="font-bold">Question 2</h3>
+                        <div class="group-hover:bg-gray-500 group-hover: rounded-full">
+                            <svg
+                                class="w-6 h-6 text-gray-800 dark:text-white"
+                                aria-hidden="true"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke="currentColor"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="m8 7 4 4 4-4m-8 6 4 4 4-4"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Answer -->
+                    <div
+                        x-show="state==2"
+                        name="answer"
+                        class="mt-2 p-3 rounded-b-lg"
+                    >
+                        <div class="flex items-center space-x-4">
+                            <img
+                                src="https://picsum.photos/500"
+                                alt=""
+                                class="border-2 border-white bg-cover rounded-full size-20"
+                            >
+                            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Itaque harum eaque quas porro
+                                est quia in magnam eligendi aliquam iste?</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Question 3 -->
+                <div
+                    name="questionContainer"
+                    @click="state=3"
+                    class="flex flex-col hover:bg-zinc-100 p-3 border-b rounded-lg cursor-pointer"
+                >
+                    <!-- Question Text and Icon -->
+                    <div class="flex justify-between items-center group">
+                        <h3 class="font-bold">Question 3</h3>
+                        <div class="group-hover:bg-gray-500 group-hover: rounded-full">
+                            <svg
+                                class="w-6 h-6 text-gray-800 dark:text-white"
+                                aria-hidden="true"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke="currentColor"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="m8 7 4 4 4-4m-8 6 4 4 4-4"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Answer -->
+                    <div
+                        x-show="state==3"
+                        name="answer"
+                        class="mt-2 p-3 rounded-b-lg"
+                    >
+                        <h3 class="font-bold text-lg">Heading 3</h3>
+                        <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nesciunt nisi soluta illo,
+                            perspiciatis est quam alias commodi animi quod itaque!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </body>
+
+</html>

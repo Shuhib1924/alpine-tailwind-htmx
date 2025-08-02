@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Drag and Drop Sorting</title>
+    </head>
+
+    <body>
+        <div
+            class="flex space-x-8 p-8"
+            x-data="{
+        box1: [
+            {id: 1, name: 'item 1'},
+            {id: 2, name: 'item 2'},
+            {id: 3, name: 'item 3'}
+        ],
+        box2: [
+            {id: 4, name: 'item 4'},
+            {id: 5, name: 'item 5'},
+            {id: 6, name: 'item 6'}
+        ],
+        draggedItem: null,
+        draggedBox: null,
+        handleDrop(targetBox, targetIndex) {
+            if (this.draggedBox === targetBox) {
+                // Reordering within the same box
+                const [removed] = this[this.draggedBox].splice(this.draggedItem.index, 1);
+                this[this.draggedBox].splice(targetIndex, 0, removed);
+            } else {
+                // Moving between boxes
+                const [removed] = this[this.draggedBox].splice(this.draggedItem.index, 1);
+                this[targetBox].splice(targetIndex, 0, removed);
+            }
+            this.draggedItem = null;
+            this.draggedBox = null;
+        }
+    }"
+        >
+            <template x-for="(box, boxName) in {box1, box2}">
+                <div
+                    :id="boxName"
+                    :class="boxName === 'box1' ? 'bg-blue-100' : 'bg-green-100'"
+                    class="shadow-md p-4 rounded-lg w-1/2"
+                    @dragenter.prevent="$el.classList.add(boxName === 'box1' ? 'bg-blue-200' : 'bg-green-200')"
+                    @dragleave.prevent="$el.classList.remove(boxName === 'box1' ? 'bg-blue-200' : 'bg-green-200')"
+                    @dragover.prevent
+                    @drop.prevent="handleDrop(boxName, box.length); $el.classList.remove(boxName === 'box1' ? 'bg-blue-200' : 'bg-green-200')"
+                >
+                    <h2
+                        class="mb-4 font-bold text-xl"
+                        x-text="boxName === 'box1' ? 'Box 1' : 'Box 2'"
+                    ></h2>
+                    <ul class="space-y-3">
+                        <template
+                            x-for="(item, index) in box"
+                            :key="item.id"
+                        >
+                            <li
+                                class="p-3 rounded-lg text-center text-white cursor-move"
+                                :class="boxName === 'box1' ? 'bg-blue-500' : 'bg-green-500'"
+                                x-text="item.name"
+                                draggable="true"
+                                @dragstart="draggedItem = { item, index }; draggedBox = boxName"
+                                @dragover.prevent
+                                @drop.prevent="handleDrop(boxName, index)"
+                            >
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+        </div>
+    </body>
+
+</html>

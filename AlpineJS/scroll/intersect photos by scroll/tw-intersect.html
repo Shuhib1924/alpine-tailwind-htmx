@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <link
+            rel="stylesheet"
+            href="./tw-intersect.min.css"
+        >
+        <script
+            defer
+            src="./tw-intersect.min.js"
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body class="bg-white p-8 lg:p-12 lg:text-lg">
+        <div class="mx-auto max-w-3xl overflow-clip">
+
+            <h1 class="mb-2 text-3xl">Example „Image Cards”</h1>
+            <h2 class="mb-12 lg:mb-16 text-xl"><a href="https://github.com/heidkaemper/tailwindcss-intersect">Tailwind
+                    CSS
+                    Intersection Plugin</a></h2>
+
+            <p class="my-8 lg:my-12">
+                Scroll down and the images on this page will be animated.<br>
+                If the images are already in the viewport when the page is loaded, there will be no animation.
+                Therefore, the performance and loading time of the page will not be affected.
+            </p>
+
+            <p class="my-8 lg:my-12 text-gray-500">
+                Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt
+                ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo
+                dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+                Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip
+                ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
+                consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim
+                qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.
+            </p>
+
+            <p class="my-8 lg:my-12 text-gray-500">
+                Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum
+                dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent
+                luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Lorem ipsum dolor sit amet,
+                consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam
+                erat volutpat.
+            </p>
+
+            <p class="my-8 lg:my-12 text-gray-500">
+                Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt
+                ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo
+                dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+            </p>
+
+            <div class="gap-4 grid lg:grid-cols-2">
+                <div class="opacity-0 intersect:opacity-100 transition duration-700 intersect:scale-100 scale-50">
+                    <img
+                        src="https://picsum.photos/400?random=1"
+                        class="bg-slate-300 rounded w-full h-96 object-cover"
+                    >
+                </div>
+
+                <div
+                    class="opacity-0 intersect:opacity-100 transition duration-700 lg:delay-200 intersect:scale-100 scale-50">
+                    <img
+                        src="https://picsum.photos/400?random=2"
+                        class="bg-slate-300 rounded w-full h-96 object-cover"
+                    >
+                </div>
+
+                <div class="opacity-0 intersect:opacity-100 transition duration-700 intersect:scale-100 scale-50">
+                    <img
+                        src="https://picsum.photos/400?random=3"
+                        class="bg-slate-300 rounded w-full h-96 object-cover"
+                    >
+                </div>
+
+                <div
+                    class="opacity-0 intersect:opacity-100 transition duration-700 lg:delay-200 intersect:scale-100 scale-50">
+                    <img
+                        src="https://picsum.photos/400?random=4"
+                        class="bg-slate-300 rounded w-full h-96 object-cover"
+                    >
+                </div>
+            </div>
+
+            <small
+                class="block bg-gray-200 opacity-0 intersect:opacity-100 my-4 p-2 rounded font-mono text-xs leading-none transition duration-1000 cursor-help intersect-once"
+                title="Classes used in the example above"
+            >
+                scale-50 opacity-0 intersect:scale-100 intersect:opacity-100 transition
+            </small>
+
+            <p class="my-8 lg:my-12 text-gray-500">
+                Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum
+                dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent
+                luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Lorem ipsum dolor sit amet,
+                consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam
+                erat volutpat.
+            </p>
+
+            <p class="my-8 lg:my-12 text-gray-500">
+                Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt
+                ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo
+                dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+                Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip
+                ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
+                consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim
+                qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.
+            </p>
+
+            <div class="transition translate-x-1/3 intersect:translate-x-0 duration-500 ease-out">
+                <img
+                    src="https://picsum.photos/600/400?random=1"
+                    class="bg-slate-300 rounded w-full h-80 object-cover"
+                >
+            </div>
+
+            <small
+                class="block bg-gray-200 opacity-0 intersect:opacity-100 my-4 p-2 rounded font-mono text-xs leading-none transition duration-1000 cursor-help intersect-once"
+                title="Classes used in the example above"
+            >
+                translate-x-1/3 intersect:translate-x-0 transition
+            </small>
+
+            <p class="my-8 lg:my-12 text-gray-500">
+                Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt
+                ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo
+                dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+            </p>
+
+            <p class="my-8 lg:my-12 text-gray-500">
+                Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt
+                ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo
+                dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+                Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip
+                ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
+                consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim
+                qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.
+            </p>
+
+            <div class="transition -translate-x-1/3 intersect:translate-x-0 duration-500 ease-out">
+                <img
+                    src="https://picsum.photos/600/400?random=2"
+                    class="bg-slate-300 rounded w-full h-80 object-cover"
+                >
+            </div>
+
+            <small
+                class="block bg-gray-200 opacity-0 intersect:opacity-100 my-4 p-2 rounded font-mono text-xs leading-none transition duration-1000 cursor-help intersect-once"
+                title="Classes used in the example above"
+            >
+                -translate-x-1/3 intersect:translate-x-0 transition
+            </small>
+
+            <p class="my-8 lg:my-12">
+                This is the end of this page.<br>
+                Now get creative and build your own!
+            </p>
+
+            <a
+                href="https://github.com/heidkaemper/tailwindcss-intersect/blob/main/docs/example/index.html"
+                class="underline hover:no-underline"
+            >Link to Source Code</a>
+
+        </div>
+    </body>
+
+</html>

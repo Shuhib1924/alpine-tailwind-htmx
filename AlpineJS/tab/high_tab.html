@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/alpinejs"></script>
+        <title>tab</title>
+    </head>
+
+    <body>
+        <div class="flex items-center justify-center min-h-screen bg-gray-50">
+            <div
+                class="border-2 rounded-md overflow-hidden"
+                x-data="{'tab':0}"
+                :class="[tab===0 && 'border-blue-500', tab===1 && 'border-red-500', tab===2 && 'border-green-500', tab===3 && 'border-yellow-500']"
+            >
+                <div class="flex text-xs font-medium p-3 gap-x-2 bg-blue-50/50 border-b border-blue-100">
+                    <button
+                        @click="tab=0"
+                        :class="tab===0 && 'bg-blue-500 text-white rounded no-underline'"
+                        class="text-blue-500 px-4 py-2 underline decoration-2 decoration-blue-300 underline-offset-4"
+                    >blue</button>
+                    <button
+                        @click="tab=1"
+                        :class="tab===1 && 'bg-red-500 text-white rounded no-underline'"
+                        class="text-red-500 px-4 py-2 underline decoration-2 decoration-red-300 underline-offset-4"
+                    >red</button>
+                    <button
+                        @click="tab=2"
+                        :class="tab===2 && 'bg-green-500 text-white rounded no-underline'"
+                        class="text-green-500 px-4 py-2 underline decoration-2 decoration-green-300 underline-offset-4"
+                    >green</button>
+                    <button
+                        @click="tab=3"
+                        :class="tab===3 && 'bg-yellow-500 text-white rounded no-underline'"
+                        class="text-yellow-500 px-4 py-2 underline decoration-2 decoration-yellow-300 underline-offset-4"
+                    >yellow</button>
+                </div>
+                <div class="px-4 py-3 bg-white text-gray-500">
+                    <template x-if="tab===0">
+                        <p :class="tab===0 && 'text-blue-500'">tab blue</p>
+                    </template>
+                    <template x-if="tab===1">
+                        <p :class="tab===1 && 'text-red-500'">tab red</p>
+                    </template>
+                    <template x-if="tab===2">
+                        <p :class="tab===2 && 'text-green-500'">tab green</p>
+                    </template>
+                    <template x-if="tab===3">
+                        <p :class="tab===3 && 'text-yellow-500'">tab yellow</p>
+                        </tempate>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        />
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Image Carousel</title>
+    </head>
+
+    <body class="place-items-center grid bg-gray-900 w-full min-h-screen">
+        <div
+            class="flex items-center space-x-2 bg-gray-300 p-2 rounded-xl"
+            x-data="
+            {show:true}"
+        >
+            <input
+                type="text"
+                class="bg-transparent border-none text-gray-900 text-lg"
+                :type="(show)? 'text' : 'password'"
+            >
+            <button @click="show=!show">
+                <div x-show="show">visible</div>
+                <div x-show="!show">hidden</div>
+            </button>
+        </div>
+    </body>
+
+</html>

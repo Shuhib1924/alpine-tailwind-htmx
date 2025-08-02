@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{
+                tries: 0,
+                guess: null,
+                targetNumber: Math.floor(Math.random() * 10) + 1,
+                message: '',
+                highscore: localStorage.getItem('highscore') || 100,
+            }">
+            <h1>zahlenspiel</h1>
+            <p>errate die zahl zwischen 1 und 100</p>
+            <input
+                x-model="guess"
+                type="number"
+                placeholder="deine zahl"
+            >
+            <button @click="
+                tries++;
+                guess < targetNumber ? message = 'zu klein'
+                : guess > targetNumber ? message='zu groß'
+                : (message='richtig', highscore = tries < highscore ? tries : highscore, localStorage.setItem('highscore', highscore))
+            ">rate!</button>
+            <div x-text="`versuche: ${tries}`"></div>
+            <div
+                style="font-weight: bold"
+                x-text="message"
+            ></div>
+            <div x-text="`highscore: ${highscore}`"></div>
+            <button
+                style="margin-top: 20px"
+                @click="
+                    tries = 0;
+                    guess = null;
+                    targetNumber = Math.floor(Math.random() * 100) + 1;
+                    message = ''
+                "
+            >neues spiel</button>
+        </div>
+    </body>
+
+</html>

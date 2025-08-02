@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/alpinejs"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="bg-gray-100">
+            <h1 class="my-10 font-bold text-center text-xl md:text-4xl">
+                Auto Complete Search
+            </h1>
+            <div
+                class="mx-auto max-w-3xl container"
+                x-data="{
+                    query:null,
+        users:[
+        'john',
+        'jonson',
+        'Watson',
+        'warner',
+        'Koli',
+        'Sherma'
+        ],
+
+        fetchUsers(){
+            if(this.query.length !=0){
+                let new_users= this.users.filter(user=>user.toLowerCase().includes(this.query.toLowerCase()))
+                this.users=new_users;
+            }else{
+                this.users=[
+                'john',
+                'jonson',
+                'Watson',
+                'warner',
+                'Koli',
+                'Sherma'
+                ]
+            }
+        },
+        userSelected(index){
+            this.query=this.users[index];
+            this.users=[]
+            }
+        }"
+            >
+                <div class="relative bg-white py-4 rounded-md">
+                    <div class="px-4">
+                        <input
+                            x-model="query"
+                            @input="fetchUsers"
+                            placeholder="search here..."
+                            @keydown.escape="query=''"
+                            type="text"
+                            class="px-3 py-2 border rounded-md w-full outline-none"
+                        >
+                    </div>
+                    <div
+                        class="top-20 left-0 absolute bg-white w-full"
+                        :class="query? 'block':'hidden'"
+                    >
+                        <template x-for="(user, index) in users">
+                            <div
+                                class="hover:bg-blue-500 hover:text-white cursor-pointer"
+                                @click="userSelected(index)"
+                            >
+                                <h1
+                                    x-text="user"
+                                    class="px-4 py-1 font-semibold text-base"
+                                ></h1>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

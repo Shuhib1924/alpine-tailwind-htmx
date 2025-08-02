@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="drag-and-drop"
+            x-data="{ adding: false, removing: false }"
+        >
+            <div class="drag-and-drop__container drag-and-drop__container--from">
+                <h3 class="drag-and-drop__title">From</h3>
+                <ul
+                    class="drag-and-drop__items"
+                    :class="{ 'drag-and-drop__items--removing': removing }"
+                    x-on:drop="removing = false"
+                    x-on:drop.prevent="
+                    const id = event.dataTransfer.getData('text/plain');
+                    const target = event.target.closest('ul');
+                    const element = document.getElementById(id);
+                    target.appendChild(element);
+                "
+                    x-on:dragover.prevent="removing = true"
+                    x-on:dragleave.prevent="removing = false"
+                >
+                    <!-- loop through the items -->
+                    <li
+                        id="item-1"
+                        class="drag-and-drop__item"
+                        :class="{ 'drag-and-drop__item--dragging': dragging }"
+                        x-on:dragstart.self="
+                        dragging = true;
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', event.target.id);
+                    "
+                        x-on:dragend="dragging = false"
+                        x-data="{ dragging: false }"
+                        draggable="true"
+                    >
+                        Your Item #1
+                    </li>
+                </ul>
+            </div>
+            <div class="drag-and-drop__divider">⇄</div>
+            <div class="drag-and-drop__container drag-and-drop__container--to">
+                <h3 class="drag-and-drop__title">To</h3>
+                <ul
+                    class="drag-and-drop__items"
+                    :class="{ 'drag-and-drop__items--adding': adding }"
+                    x-on:drop="adding = false"
+                    x-on:drop.prevent="
+                    const id = event.dataTransfer.getData('text/plain');
+                    const target = event.target.closest('ul');
+                    const element = document.getElementById(id);
+                    target.appendChild(element);
+                "
+                    x-on:dragover.prevent="adding = true"
+                    x-on:dragleave.prevent="adding = false"
+                >
+                    <!-- loop through the already selected items -->
+                </ul>
+            </div>
+        </div>
+    </body>
+    <style type="text/tailwindcss">
+        .drag-and-drop {
+        @apply flex max-w-[760px] mx-auto my-0 p-5;
+        }
+        .drag-and-drop__container {
+        @apply relative overflow-hidden w-6/12 border rounded-[10px] border-solid border-[#ccc];
+        }
+        .drag-and-drop__divider {
+        @apply text-xl self-center p-2.5;
+        }
+        .drag-and-drop__title {
+        @apply text-xl px-5 py-[15px];
+        background: #ddd;
+        }
+        .drag-and-drop__items {
+        @apply relative overflow-hidden h-full min-h-[150px] -mx-px my-0 pb-10 border-t-[#ccc] border-t border-solid;
+        }
+        .drag-and-drop__items--adding {
+        @apply bg-[#9ae6b4];
+        }
+        .drag-and-drop__items--removing {
+        @apply bg-[#fbd38d];
+        }
+        .drag-and-drop__item {
+        @apply border leading-none cursor-move bg-white px-5 py-[15px] border-t-0 border-solid border-[#ccc] hover:bg-[#eee];
+        }
+        .drag-and-drop__item--dragging {
+        @apply text-[#ccc] bg-white;
+        }
+    </style>
+
+</html>

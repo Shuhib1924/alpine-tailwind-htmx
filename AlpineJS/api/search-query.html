@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <title>Document</title>
+    </head>
+
+    <body class="">
+        <div x-data="{
+        query: '',
+        results: [],
+        search(event){
+        fetch(`https://hn.algolia.com/api/v1/search?query=${event}`)
+        .then(response=>response.json())
+        .then(results=>this.results=results.hits)
+        },
+        init(){
+            this.$watch('query', (event)=>{
+                if(event===''){
+                this.results = []
+                return
+                }
+                this.search(event)
+            })
+        }
+       }">
+            <input
+                type="text"
+                class="border"
+                x-model="query"
+            >
+            <p x-show="query.length">
+                your search for <span x-html="`<b><u>${query}</u></b>`"></span> contains <span
+                    x-text="results.length"></span>
+                results
+            </p>
+            <template
+                x-for="result in results"
+                :key="result.objectID"
+            >
+                <div>
+                    <!-- <span x-text="`${result.title} | `"></span> -->
+                    <a
+                        style="color: blue;"
+                        :href="result.url"
+                        x-text="result.title"
+                    ></a>
+                </div>
+            </template>
+        </div>
+    </body>
+
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{
+        input: '',
+        list: [],
+        currentPage: 1,
+        pageItems: 5,
+        paginatedItems(){
+            const start = (this.currentPage - 1) * this.pageItems;
+            const end = start + this.pageItems;
+            return this.list.slice(start, end);
+        }
+    }">
+            <div x-text="`list: ${list}`"></div>
+            <hr>
+            <form action="">
+                <input
+                    type="text"
+                    x-model="input"
+                    @keyup.enter.prevent="list.push(input); input = ''"
+                    @keydown.enter.prevent
+                >
+            </form>
+            <hr>
+            <ol>
+                <template
+                    x-for="(item, index) in paginatedItems"
+                    :key="(currentPage * pageItems * 10) + index"
+                >
+                    <li>
+                        <input
+                            type="checkbox"
+                            :value="item"
+                            :checked="list.includes(item)"
+                            :id="(currentPage * pageItems * 10) + index"
+                        >
+                        <label
+                            :for="(currentPage * pageItems * 10) + index"
+                            class="peer-checked/a:bg-green-600 peer-checked/a:text-white flex items-center justify-center h-full p-8 text-2xl text-center text-green-600 bg-green-100 border border-green-600 rounded-lg"
+                        >
+                            <span
+                                x-text="`item: ${item} | index: ${index} | id: ${(currentPage * pageItems * 10) + index}`"
+                            ></span>
+                            <span
+                                style="margin-left: 1rem; color: red; cursor: pointer;"
+                                @click="
+                                    console.log(list.splice(list.indexOf(item), 1))
+                                "
+                            >X</span>
+                        </label>
+                    </li>
+                </template>
+            </ol>
+            <div x-show="list.length > pageItems">
+                <hr>
+                <button
+                    @click="currentPage == 1 ? currentPage = 1 : currentPage--"
+                    :disabled="currentPage == 1"
+                >prev</button>
+                <span x-text="`currentPage: ${currentPage}/${Math.ceil(list.length / pageItems)}`"></span>
+                <button
+                    @click="currentPage == Math.ceil(list.length / pageItems) ? currentPage = Math.ceil(list.length / pageItems) : currentPage++"
+                    :disabled="currentPage == Math.ceil(list.length / pageItems)"
+                >next</button>
+            </div>
+        </div>
+    </body>
+
+</html>

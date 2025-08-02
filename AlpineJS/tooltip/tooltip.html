@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs"></script>
+    <title>Document</title>
+</head>
+
+<body>
+    <div class="flex justify-center items-center min-h-screen gap-5">
+        <div x-data="{ tooltip: false}" class="relative">
+            <!-- tooltip button -->
+            <button class="font-semibold text-lg cursor-pointer px-7 py-3 rounded-xl border-2 border-solid border-gray-400 hover:bg-neutral-300"
+            x-on:mouseover="tooltip = true" x-on:mouseleave="tooltip = false">
+                Hover me!
+            </button>
+            <!-- tooltip text-->
+            <div class="absolute w-28 bg-black text-white text-sm rounded text-center z-10 p-2.5 bottom-[120%] after:content-[''] after:absolute after:ml-[-5px] after:border-[5px] after:border-solid after:border-[black_transparent_transparent_transparent] after:left-2/4 after:top-full" x-show="tooltip">
+                This is a tooltip!
+            </div>
+        </div>
+
+
+        <!-- Tooltip 2 Component -->
+        <div x-data="{ tooltip: false}" class="relative">
+            <!-- tooltip button -->
+            <button x-on:click="tooltip = !tooltip" class="font-semibold text-lg cursor-pointer px-7 py-3 rounded-xl border-2 border-solid border-gray-400 hover:bg-neutral-300">
+                Click me!
+            </button>
+            <!-- tooltip text-->
+            <div class="absolute w-28 bg-black text-white text-sm rounded text-center z-10 p-2.5 bottom-[120%] after:content-[''] after:absolute after:ml-[-5px] after:border-[5px] after:border-solid after:border-[black_transparent_transparent_transparent] after:left-2/4 after:top-full" x-show="tooltip">
+                This is a tooltip!
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

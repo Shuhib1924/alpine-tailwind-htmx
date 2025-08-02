@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            defer
+            src="./alpine.min.js"
+        ></script>
+        <link
+            rel="stylesheet"
+            href="./style.min.css"
+        >
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="relative border-purple-500 hover:bg-purple-100 mx-auto mt-12 border rounded-lg w-56"
+            x-data="{
+            users: ['user1', 'user2', 'user3', 'user4', 'user5', 'user6'],
+            selected: '',
+            open: false,
+            }"
+        >
+            <button
+                class="flex justify-between px-4 py-2 rounded w-full"
+                @click="open = !open"
+            >
+                <p x-text="selected? selected : 'select user'"></p>
+                <p :class="{'rotate-90 transition-all' : open}"> > </p>
+            </button>
+            <ul
+                x-show="open"
+                x-transition
+                @click.outside="open = false"
+                class="top-full absolute inset-x-0 bg-white shadow-lg mt-2 rounded divide-y divide-gray-200 h-48 overflow-y-scroll"
+            >
+                <template x-for="i,j in users">
+                    <li
+                        class="relative flex items-center gap-x-3 hover:bg-violet-200 px-3 py-2 hover:text-white transition-colors duration-75 cursor-pointer"
+                        @click="selected=i"
+                    >
+                        <img
+                            :src="`https://picsum.photos/10${j}/10${j}`"
+                            :alt="`pic${j}`"
+                            class="rounded-full size-8"
+                        >
+                        <span x-text="i">article 1</span>
+                        <span
+                            x-show="selected === i"
+                            class="right-2 absolute"
+                        >&#10004</span>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    </body>
+
+</html>

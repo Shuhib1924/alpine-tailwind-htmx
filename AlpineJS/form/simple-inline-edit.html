@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <template
+            x-init
+            x-for="i in 5"
+        >
+            <div x-data="{editMode: false, text: i}">
+                <template x-if="!editMode">
+                    <div>
+                        <span x-text="text"></span>
+                        <button @click="editMode = true">Edit</button>
+                    </div>
+                </template>
+                <template x-if="editMode">
+                    <input
+                        type="text"
+                        x-model="text"
+                        @keydown.enter="editMode = false"
+                        @keydown.escape="editMode = false"
+                    >
+                </template>
+            </div>
+        </template>
+
+    </body>
+
+</html>

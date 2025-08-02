@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            id="a"
+            class="flex gap-4 m-5 h-full"
+            x-data="cart_data()"
+        >
+            <div
+                class="place-items-center gap-4 grid grid-cols-3 bg-pink-100 p-4 w-2/3"
+                id="a1"
+            >
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/401/401"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-1</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/401/401',
+                            title: 'product-1',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/402/402"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-2</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/402/402',
+                            title: 'product-2',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/403/403"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-3</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/403/403',
+                            title: 'product-3',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/404/404"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-4</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/404/404',
+                            title: 'product-4',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/405/405"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-5</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/405/405',
+                            title: 'product-5',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/406/406"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-6</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/406/406',
+                            title: 'product-6',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/407/407"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-7</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/407/407',
+                            title: 'product-7',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+                <div class="space-y-4 bg-red-200 p-2 w-fit h-fit">
+                    <img
+                        src="https://picsum.photos/408/408"
+                        alt=""
+                        class=""
+                    >
+                    <p class="text-center">product-8</p>
+                    <button
+                        class="bg-red-500 py-1 w-full text-white"
+                        @click="addCart({
+                            image: 'https://picsum.photos/408/408',
+                            title: 'product-8',
+                        }); console.log(cart)"
+                    >add</button>
+                </div>
+            </div>
+            <div
+                id="a2"
+                class="bg-indigo-100 p-3 space-y-3 w-1/3 h-screen"
+            >
+                <template x-for="i,j in cart">
+                    <div
+                        class="flex items-center gap-2 bg-indigo-200 p-2"
+                        :id="j"
+                    >
+                        <img
+                            :src="i.image"
+                            alt=""
+                            :id="`${j}1`"
+                            class="size-16"
+                        >
+                        <p
+                            id="`${j}2`"
+                            x-text="i.title"
+                        >product-1</p>
+                    </div>
+                </template>
+            </div>
+
+    </body>
+    <script>
+        function cart_data() {
+            return {
+                cart: [],
+                addCart(product) {
+                    this.cart.push(product);
+                    localStorage.setItem('cart', JSON.stringify(this.cart));
+                    cart = JSON.parse(localStorage.getItem('cart'));
+                }
+            }
+        }
+    </script>
+
+</html>

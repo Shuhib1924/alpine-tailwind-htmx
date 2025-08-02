@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            http-equiv="X-UA-Compatible"
+            content="IE=edge"
+        >
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>x-transition in alphinejs</title>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+
+
+    </head>
+
+    <body>
+        <div
+            x-data="{ show: false }"
+            class="flex h-screen"
+        >
+            <div
+                x-show="show"
+                x-init="setInterval(()=>show = false, 2000)"
+                x-transition
+                class="top-2 right-2 absolute p-3 text-white bg-green-400"
+            >notification</div>
+            <button
+                @click="show = !show"
+                class="p-3 m-auto text-white bg-blue-400"
+            >button</button>
+        </div>
+
+    </body>
+
+</html>

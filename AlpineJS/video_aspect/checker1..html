@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Auto Aspect Ratio - Alpine + Tailwind</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="bg-gray-100 p-8 min-h-screen">
+  <div class="mx-auto max-w-4xl">
+    <h1 class="mb-8 font-bold text-3xl text-center">YouTube Video Auto-Fit with Alpine.js</h1>
+    
+    <!-- Alpine.js Component -->
+    <div x-data="youtubePlayer()" x-cloak>
+      <!-- Video Input -->
+      <div class="mb-6">
+        <div class="flex gap-2">
+          <input 
+            type="text" 
+            x-model="videoUrl"
+            @keyup.enter="loadVideo"
+            placeholder="Enter YouTube URL or Video ID"
+            class="flex-1 px-4 py-2 border border-gray-300 focus:border-blue-500 rounded-lg focus:outline-none"
+          >
+          <button 
+            @click="loadVideo"
+            class="bg-blue-500 hover:bg-blue-600 px-6 py-2 rounded-lg text-white transition-colors"
+          >
+            Load Video
+          </button>
+        </div>
+      </div>
+
+      <!-- Video Container with Dynamic Aspect Ratio -->
+      <div 
+        class="relative bg-black shadow-2xl rounded-xl overflow-hidden transition-all duration-500"
+        :class="aspectClass"
+      >
+        <!-- Loading State -->
+        <div 
+          x-show="loading" 
+          x-transition
+          class="absolute inset-0 flex justify-center items-center bg-gray-900"
+        >
+          <div class="border-4 border-t-transparent border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
+        </div>
+
+        <!-- YouTube Iframe -->
+        <iframe
+          x-show="videoId && !loading"
+          x-transition
+          :src="videoId ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1` : ''"
+          class="absolute inset-0 w-full h-full"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          @load="onIframeLoad"
+        ></iframe>
+
+        <!-- Decorative Border -->
+        <div class="absolute inset-0 pointer-events-none">
+          <div class="absolute inset-0 border-4 border-white/20 rounded-xl"></div>
+          <div class="absolute inset-0 m-1 border-2 border-white/10 rounded-xl"></div>
+        </div>
+      </div>
+
+      <!-- Video Info -->
+      <div x-show="videoInfo" class="mt-6 text-center">
+        <p class="text-gray-600 text-sm">
+          Detected Aspect Ratio: <span x-text="videoInfo" class="font-semibold"></span>
+        </p>
+      </div>
+
+      <!-- Quick Examples -->
+      <div class="mt-8">
+        <h3 class="mb-4 font-semibold text-lg">Try Different Aspect Ratios:</h3>
+        <div class="gap-2 grid grid-cols-2 md:grid-cols-4">
+          <button 
+            @click="loadVideo('dQw4w9WgXcQ')"
+            class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm transition-colors"
+          >
+            Standard (16:9)
+          </button>
+          <button 
+            @click="loadVideo('SHORTS_VIDEO_ID')"
+            class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm transition-colors"
+          >
+            Shorts (9:16)
+          </button>
+          <button 
+            @click="loadVideo('CINEMATIC_VIDEO_ID')"
+            class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm transition-colors"
+          >
+            Cinematic (21:9)
+          </button>
+          <button 
+            @click="loadVideo('SQUARE_VIDEO_ID')"
+            class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm transition-colors"
+          >
+            Square (1:1)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function youtubePlayer() {
+      return {
+        videoUrl: '',
+        videoId: null,
+        loading: false,
+        aspectClass: 'aspect-video', // Default to 16:9
+        videoInfo: '',
+        
+        // Aspect ratio mappings
+        aspectRatios: {
+          '16:9': { class: 'aspect-video', name: '16:9 (Standard HD)' },
+          '4:3': { class: 'aspect-[4/3]', name: '4:3 (Classic)' },
+          '21:9': { class: 'aspect-[21/9]', name: '21:9 (Cinematic)' },
+          '9:16': { class: 'aspect-[9/16]', name: '9:16 (Vertical/Shorts)' },
+          '1:1': { class: 'aspect-square', name: '1:1 (Square)' },
+          '18:9': { class: 'aspect-[2/1]', name: '18:9 (2:1)' }
+        },
+        
+        // Extract video ID from URL
+        extractVideoId(url) {
+          // Handle direct video ID
+          if (!url.includes('youtube.com') && !url.includes('youtu.be')) {
+            return url;
+          }
+          
+          const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+          const match = url.match(regExp);
+          return (match && match[7].length == 11) ? match[7] : null;
+        },
+        
+        // Load video
+        loadVideo(urlOrId) {
+          const id = typeof urlOrId === 'string' && urlOrId.includes('http') 
+            ? this.extractVideoId(urlOrId) 
+            : urlOrId || this.extractVideoId(this.videoUrl);
+          
+          if (!id) {
+            alert('Please enter a valid YouTube URL or video ID');
+            return;
+          }
+          
+          this.loading = true;
+          this.videoId = id;
+          
+          // Simulate API call to detect video type
+          // In production, you'd use YouTube API here
+          this.detectAspectRatio(id);
+        },
+        
+        // Detect aspect ratio (simulated - in production use YouTube API)
+        detectAspectRatio(videoId) {
+          // Simulate different aspect ratios based on video ID
+          // In real implementation, you'd fetch this from YouTube API
+          setTimeout(() => {
+            let detectedRatio = '16:9'; // Default
+            
+            // Simulate detection logic
+            if (videoId.includes('SHORT')) {
+              detectedRatio = '9:16';
+            } else if (videoId.includes('CINEMATIC')) {
+              detectedRatio = '21:9';
+            } else if (videoId.includes('SQUARE')) {
+              detectedRatio = '1:1';
+            }
+            
+            const ratio = this.aspectRatios[detectedRatio];
+            this.aspectClass = ratio.class;
+            this.videoInfo = ratio.name;
+            
+            this.loading = false;
+          }, 1000);
+        },
+        
+        // Handle iframe load
+        onIframeLoad() {
+          // Additional logic when iframe loads
+          console.log('Video loaded:', this.videoId);
+        },
+        
+        // Initialize with a default video
+        init() {
+          // Optional: Load a default video on page load
+          // this.loadVideo('dQw4w9WgXcQ');
+        }
+      }
+    }
+  </script>
+</body>
+</html>

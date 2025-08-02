@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/alpinejs"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="bg-gray-100">
+            <div
+                x-data="{open:false}"
+                class="bg-white px-3 py-3"
+            >
+                <div class="mx-auto container">
+                    <div class="flex justify-between items-center">
+                        <h1 class="font-bold text-xl">Logo</h1>
+                        <svg
+                            x-transition
+                            @click="open=true"
+                            x-show="!open"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="block md:hidden w-6 h-6 cursor-pointer"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M3.75 6.75h16.5M3.75 12h16.5M12 17.25h8.25"
+                            />
+                        </svg>
+
+                        <svg
+                            x-transition
+                            x-show="open"
+                            @click="open=false"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="block md:hidden w-6 h-6 cursor-pointer"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M6 18 18 6M6 6l12 12"
+                            />
+                        </svg>
+                        <div class="md:flex space-x-4 hidden">
+                            <a
+                                href=""
+                                class="font-medium text-base"
+                            >title1</a>
+                            <a
+                                href=""
+                                class="font-medium text-base"
+                            >title2</a>
+                            <a
+                                href=""
+                                class="font-medium text-base"
+                            >title3</a>
+                            <a
+                                href=""
+                                class="font-medium text-base"
+                            >title4</a>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    x-show="open"
+                    x-transition
+                    class="block space-y-4 md:hidden mx-auto mt-10 container"
+                >
+                    <a
+                        href=""
+                        class="block font-medium text-base"
+                    >title1</a>
+                    <a
+                        href=""
+                        class="block font-medium text-base"
+                    >title2</a>
+                    <a
+                        href=""
+                        class="block font-medium text-base"
+                    >title3</a>
+                    <a
+                        href=""
+                        class="block font-medium text-base"
+                    >title4</a>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

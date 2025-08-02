@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <section
+            x-data="{isOpen : false}"
+            class="relative mt-8"
+        >
+            <div
+                @click="isOpen = !isOpen"
+                @click.away="isOpen = false"
+                id="button"
+                class="inline-block bg-blue-200 hover:bg-blue-300 px-2 py-1 cursor-pointer"
+            >Open Menu</div>
+            <!-- Submenu -->
+            <div
+                x-show="isOpen"
+                x-cloak
+                x-transition:enter="transition duration-1000"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition duration-1000"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="z-10 absolute mt-2"
+                id="submenu"
+            >
+                <a
+                    target="_blank"
+                    class="inline-block bg-blue-200 hover:bg-blue-300 px-2 py-1 w-32 cursor-pointer"
+                    href="https://www.google.com"
+                >Google</a><br>
+                <a
+                    target="_blank"
+                    class="inline-block bg-blue-200 hover:bg-blue-300 px-2 py-1 w-32 cursor-pointer"
+                    href="https://www.amazon.com"
+                >Amazon</a><br>
+            </div>
+        </section>
+    </body>
+
+</html>

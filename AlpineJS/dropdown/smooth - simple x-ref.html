@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <!-- <link
+            rel="stylesheet"
+            href="style.min.css"
+        >
+        <script
+            src="./alpine.min.js"
+            defer
+        ></script> -->
+        <meta
+            http-equiv="X-UA-Compatible"
+            content="IE=edge"
+        >
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>AlpineJS Accordion</title>
+        <!-- Alpine Plugins -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js"
+        ></script>
+
+        <!-- Alpine Core -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+        ></script>
+
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+
+    <body>
+        <div class="h-40"></div>
+        <div class="bg-gray-50 h-screen">
+            <div
+                class="rounded-xl max-w- mx-5 my-4 overflow-hidden bg-white shadow-lg"
+                x-data="{ accordion: $persist(false)}"
+            >
+                <div class="border-t-gray-300 border-t border-solid">
+                    <button
+                        class="block relative hover:bg-neutral-300 p-8 w-full transition-[background-color] duration-300 cursor-pointer ease-in-out"
+                        @click="accordion !== false ? accordion = false : accordion = true"
+                    >
+                        <!-- Chevron Down -->
+                        <svg
+                            :class="accordion == true ? 'hidden' : 'block-inline'"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="right-10 absolute h-4"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                            />
+                        </svg>
+                        <!-- Chevron Up -->
+                        <svg
+                            :class="accordion == true ? 'block-inline' : 'hidden'"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="right-10 absolute h-4"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M4.5 15.75l7.5-7.5 7.5 7.5"
+                            />
+                        </svg>
+                        Sind sie ein Unternehmer?
+                    </button>
+                    <div
+                        class="max-h-0 overflow-hidden transition-all duration-500 ease-in-out"
+                        x-ref="container1"
+                        :style="accordion == true ? 'max-height: '+ $refs.container1.scrollHeight + 'px' : '' "
+                    >
+                        <p class="p-8">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Dolore cumque animi ut
+                            dicta a
+                            ipsam
+                            reiciendis ad sit? Reprehenderit, autem?</p>
+                        <p class="p-8">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Dolore cumque animi ut
+                            dicta a
+                            ipsam
+                            reiciendis ad sit? Reprehenderit, autem?</p>
+                        <p class="p-8">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Dolore cumque animi ut
+                            dicta a
+                            ipsam
+                            reiciendis ad sit? Reprehenderit, autem?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

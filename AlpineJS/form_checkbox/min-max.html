@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <!-- <script
+            src="https://unpkg.com/@alpinejs/persist"
+            defer
+        ></script> -->
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <form
+            action="#"
+            x-data="{all: [], selected: [], min: 0, max: 0}"
+        >
+            <label>
+                <span>min: </span>
+                <span x-text="min"></span>
+                <input
+                    x-model="min"
+                    type="number"
+                    name="min"
+                ></label>
+            <label>
+                <span>max: </span>
+                <span x-text="max"></span>
+                <input
+                    x-model="max"
+                    type="number"
+                    name="max"
+                ></label>
+            <div x-text="`selected: ${selected}`"></div>
+            <div x-text="`items: ${selected.length}`"></div>
+            <hr>
+            <div
+                x-show="selected.length < min"
+                x-text="`you need still need to select ${min - selected.length} boxes for min requirement`"
+            ></div>
+            <div
+                x-show="selected.length < max && selected.length >= min"
+                x-text="` ${max - selected.length} boxes are open for you`"
+            ></div>
+            <div
+                x-show="selected.length < max"
+                x-text="`you can still select ${max - selected.length} boxes for max choices`"
+            ></div>
+            <button
+                type="submit"
+                :disabled="selected.length < max"
+            >submit</button>
+            <hr>
+            <template x-for="i in 10">
+                <label :for="`i-${i}`">
+                    <input
+                        type="checkbox"
+                        name=""
+                        :id="`i-${i}`"
+                        :checked="selected.includes(i)"
+                        @click="
+                                if(selected.includes(i)){
+                                    selected = selected.filter(x => x != i)
+                                } else if(selected.length == max){
+                                 if(max == 0){
+                                    selected= [];
+                                 } else {
+                                    selected[max-1] = i;
+                                 }
+                                 console.log('you achieved the max');
+                        }    else {
+                                    selected.push(i);
+                                    console.log('standard')
+                                }
+                            "
+                    >
+                    <span x-text="i"></span>
+                </label>
+            </template>
+        </form>
+    </body>
+
+</html>

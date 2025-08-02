@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+
+    <head>
+        <meta charset="UTF-8">
+
+        <!-- Alpine JS -->
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+        ></script>
+
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <style>
+            [x-cloak] {
+                display: none !important;
+            }
+
+            .tab-panel {
+                display: none;
+            }
+
+            .active {
+                display: block;
+            }
+        </style>
+    </head>
+
+    <body
+        x-data="{tab:'home'}"
+        class="h-screen"
+    >
+
+        <div class="flex justify-evenly border-b-4 w-fullo">
+            <a
+                href="#"
+                @click.prevent="tab='home'"
+                class="p-5 w-full"
+                :class="{'bg-blue-500':tab==='home'}"
+            >home</a>
+            <a
+                href="#"
+                @click.prevent="tab='video'"
+                class="p-5 w-full"
+                :class="{'bg-red-500':tab==='video'}"
+            >video</a>
+            <a
+                href="#"
+                @click.prevent="tab='post'"
+                class="p-5 w-full"
+                :class="{'bg-green-500':tab==='post'}"
+            >post</a>
+
+        </div>
+        <br><br>
+        <div
+            class="p-5"
+            :class="{'bg-red-500':tab==='video', 'bg-green-500':tab==='post', 'bg-blue-500':tab==='home'}"
+        >
+            <div x-show="tab==='home'">
+                <p>home content</p>
+            </div>
+            <div x-show="tab==='video'">
+                <p>video content</p>
+            </div>
+            <div x-show="tab==='post'">
+                <p>post content</p>
+            </div>
+        </div>
+    </body>
+
+</html>

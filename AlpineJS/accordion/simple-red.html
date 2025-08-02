@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            http-equiv="X-UA-Compatible"
+            content="IE=edge"
+        >
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>CodeF</title>
+
+        <!-- Tailwind css -->
+        <link
+            href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css"
+            rel="stylesheet"
+        >
+        <!-- Alpinejs -->
+        <script
+            defer
+            src="https://unpkg.com/alpinejs@3.3.2/dist/cdn.min.js"
+        ></script>
+    </head>
+
+    <body class="">
+        <div
+            class="mt-12 w-1/2 mx-auto"
+            x-data="{open:false}"
+        >
+            <div class="flex bg-red-300 px-4 py-2 justify-between text-red-800 font-bold text-3xl">
+                <p>hello</p>
+                <button
+                    @click="open=!open"
+                    x-html="open ? '-' : '+'"
+                > + </button>
+            </div>
+            <div
+                class="p-4 bg-red-100"
+                x-show="open"
+            >Lorem ipsum dolor sit amet consectetur adipisicing elit. Atque ipsa
+                numquam eaque
+                reiciendis ex
+                hic
+                fugiat? Ad odit exercitationem nisi.</div>
+        </div>
+    </body>
+
+</html>

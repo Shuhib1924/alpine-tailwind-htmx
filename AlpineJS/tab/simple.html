@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{tabs:['home', 'users', 'settings', 'orders'], selected:'home'}"
+            class="m-10"
+        >
+            <div class="flex-col">
+                <div class="flex">
+                    <template
+                        x-for="i in tabs"
+                        class="flex"
+                    >
+                        <a
+                            @click="selected = i"
+                            x-text="i"
+                            class="bg-white px-3 py-2 border capitalize cursor-pointer"
+                            :class="{'border-purple-500':selected===i, 'text-blue-400':selected===i}"
+                        ></a>
+                    </template>
+                </div>
+                <div class="bg-white px-3 py-2 border">
+                    <div
+                        x-show="selected==='home'"
+                        x-transition
+                    >Home</div>
+                    <div
+                        x-show="selected==='users'"
+                        x-transition=""
+                    >Users</div>
+                    <div
+                        x-show="selected==='settings'"
+                        x-transition=""
+                    >Settings</div>
+                    <div
+                        x-show="selected==='orders'"
+                        x-transition=""
+                    >Orders</div>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

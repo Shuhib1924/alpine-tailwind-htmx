@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{tab:1}"
+            :class="{'border-red-400': tab==1, 'border-blue-400': tab==2, 'border-green-400': tab==3, 'border-yellow-400': tab==4}"
+            class="space-y-4 border-4 mx-auto mt-10 p-5 border-red-400 rounded-xl w-3/4"
+        >
+            <div class="flex justify-evenly gap-3">
+                <button
+                    @click="tab=1"
+                    :class="{'bg-red-400 px-4 py-2 text-white rounded-xl no-underline' : tab==1}"
+                    class="text-red-400 underline underline-offset-8 decoration-4 docoration-red-400"
+                >red</button>
+                <button
+                    @click="tab=2"
+                    :class="{'bg-blue-400 px-4 py-2 text-white rounded-xl no-underline' : tab==2}"
+                    class="text-blue-400 underline underline-offset-8 decoration-4 docoration-blue-400"
+                >blue</button>
+                <button
+                    @click="tab=3"
+                    :class="{'bg-green-400 px-4 py-2 text-white rounded-xl no-underline' : tab==3}"
+                    class="text-green-400 underline underline-offset-8 decoration-4 docoration-green-400"
+                >green</button>
+                <button
+                    @click="tab=4"
+                    :class="{'bg-yellow-400 px-4 py-2 text-white rounded-xl no-underline' : tab==4}"
+                    class="docoration-yellow-400 text-yellow-400 underline underline-offset-8 decoration-4"
+                >yellow</button>
+            </div>
+            <hr
+                class="border-2 border-red-400 rounded-xl"
+                :class="{'border-red-400': tab==1, 'border-blue-400': tab==2, 'border-green-400': tab==3, 'border-yellow-400': tab==4}"
+            >
+            <div>
+                <template
+                    class="space-y-2"
+                    x-if="tab==1"
+                >
+                    <div>
+                        <h2 class="text-3xl text-red-400">red content</h2>
+                        <p class="text-red-400">Lorem ipsum dolor sit amet consectetur adipisicing elit. Fugit
+                            accusantium
+                            dignissimos, recusandae tempora mollitia sit cum repellendus? Sequi, eligendi? Modi.</p>
+                    </div>
+                </template>
+                <template
+                    class="space-y-2"
+                    x-if="tab==2"
+                >
+                    <div>
+                        <h2 class="text-3xl text-blue-400">blue content</h2>
+                        <p class="text-blue-400">Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur
+                            accusantium
+                            maiores reprehenderit neque commodi porro illo consequatur perspiciatis delectus tenetur,
+                            adipisci
+                            necessitatibus, quisquam molestiae fuga.</p>
+                    </div>
+                </template>
+                <template
+                    class="space-y-2"
+                    x-if="tab==3"
+                >
+                    <div>
+                        <h2 class="text-3xl text-green-400">green content</h2>
+                        <p class="text-green-400">Lorem ipsum dolor sit amet consectetur adipisicing elit. Adipisci
+                            suscipit
+                            nisi odio nulla, dolor, maiores inventore vitae iusto quis magnam ut deserunt, et dolorem.
+                            Error
+                            dolores vel eaque voluptatibus quidem.</p>
+                    </div>
+                </template>
+                <template
+                    class="space-y-2"
+                    x-if="tab==4"
+                >
+                    <div>
+                        <h2 class="text-3xl text-yellow-400">yellow content</h2>
+                        <p class="text-yellow-400">Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio
+                            repellendus
+                            numquam nulla. Blanditiis a facere unde veniam impedit cum dolore, voluptas ex odio et quasi
+                            quibusdam veritatis modi quam illo tenetur quaerat iure nemo? Iste.</p>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </body>
+
+</html>

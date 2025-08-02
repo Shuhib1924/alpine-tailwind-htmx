@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{
+                color: 1,
+                mode: true
+            }"
+            :class="
+                mode ? {
+                'text-blue-400': color == 1,
+                'text-red-400': color == 2,
+                'text-green-400': color == 3
+                }
+                : !mode ? {
+                'text-yellow-400': color == 1,
+                'text-orange-400': color == 2,
+                'text-violet-400': color == 3
+                }
+                : {}
+            "
+            >
+            <div x-text="`mode: ${mode}, color: ${color}`"></div>
+            <button @click="color = color == 1 ? 2 : color == 2 ? 3 : 1">color</button>
+            <button @click="mode = !mode">mode</button>
+        </div>
+    </body>
+
+</html>

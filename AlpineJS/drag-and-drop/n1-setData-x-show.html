@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Drag and Drop with Alpine.js and Tailwind CSS</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+    </head>
+
+    <body>
+        <div class="flex justify-center items-center bg-gray-100 h-screen">
+            <div
+                x-data="{
+                     dropZone: '',
+                        elementPosition: 'left'
+                }"
+                class="flex space-x-8"
+            >
+                <div
+                    class="flex justify-center items-center rounded-lg w-64 h-64 transition-colors duration-300"
+                    :class="{ 'bg-blue-200': dropZone !== 'left', 'bg-green-200': dropZone === 'left' }"
+                    @dragover.prevent="dropZone='left'"
+                    @dragleave.prevent="dropZone=''"
+                    @drop.prevent="(e)=>{
+                                            const id = e.dataTransfer.getData('text/plain');
+                                            const element = document.getElementById(id);
+                                            elementPosition = 'left';
+                                            dropZone = 'left';
+                                        }"
+                >
+                    <div
+                        x-show="elementPosition !== 'left'"
+                        class="text-gray-500"
+                    >
+                        Drag here
+                    </div>
+                    <div
+                        x-show="elementPosition === 'left'"
+                        id="i1"
+                        class="flex justify-center items-center bg-red-500 rounded-lg w-32 h-32 font-bold text-white cursor-move"
+                        draggable="true"
+                        @dragstart="(e)=>{
+                            e.dataTransfer.setData('text/plain', e.target.id);
+                            e.target.classList.add('opacity-50');
+                        }"
+                        @dragend="const element= document.getElementById('i1'); element.classList.remove('opacity-50')"
+                    >
+                        Drag me
+                    </div>
+                </div>
+                <div
+                    class="flex justify-center items-center rounded-lg w-64 h-64 transition-colors duration-300"
+                    :class="{ 'bg-yellow-200': dropZone !== 'right', 'bg-green-200': dropZone === 'right' }"
+                    @dragover.prevent="dropZone='right'"
+                    @dragleave.prevent="if(dropZone=='right'){dropZone=''}"
+                    @drop.prevent="(e) => {
+                                                    const id = e.dataTransfer.getData('text/plain');
+                                                    const element = document.getElementById(id);
+                                                    elementPosition = 'right';
+                                                    dropZone = 'right';
+                                                }"
+                >
+                    <div
+                        x-show="elementPosition !== 'right'"
+                        class="text-gray-500"
+                    >
+                        Drag here
+                    </div>
+                    <div
+                        x-show="elementPosition === 'right'"
+                        id="draggable"
+                        class="flex justify-center items-center bg-red-500 rounded-lg w-32 h-32 font-bold text-white cursor-move"
+                        draggable="true"
+                        @dragstart="(e)=>{
+                            e.dataTransfer.setData('text/plain', e.target.id);
+                            e.target.classList.add('opacity-50');
+                        }"
+                        @dragend="const element = document.getElementById('i1'); element.classList.remove('opacity-50')"
+                    >
+                        Drag me
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

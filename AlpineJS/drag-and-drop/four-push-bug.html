@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+
+        <div
+            x-data="dragAndDrop()"
+            class="flex flex-wrap gap-4 p-4"
+        >
+            <template
+                x-for="(block, blockIndex) in blocks"
+                :key="blockIndex"
+            >
+                <div
+                    class="p-2 rounded-lg w-48 h-80"
+                    :class="block.bgColor"
+                    @dragover.prevent="dragOver($event, blockIndex)"
+                    @drop.prevent="drop($event, blockIndex)"
+                >
+                    <h3
+                        class="mb-2 font-bold"
+                        x-text="block.title"
+                    ></h3>
+                    <ul class="min-h-full">
+                        <template
+                            x-for="(item, itemIndex) in block.items"
+                            :key="itemIndex"
+                        >
+                            <li
+                                class="bg-white shadow mb-2 p-2 rounded cursor-move"
+                                draggable="true"
+                                @dragstart="dragStart($event, blockIndex, itemIndex)"
+                                x-text="item"
+                            ></li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+        </div>
+
+        <script>
+            function dragAndDrop() {
+                return {
+                    blocks: [
+                        { title: 'Block 1', bgColor: 'bg-red-200', items: ['Item 1', 'Item 2', 'Item 3', 'Item 4'] },
+                        { title: 'Block 2', bgColor: 'bg-blue-200', items: ['Item 5', 'Item 6', 'Item 7', 'Item 8'] },
+                        { title: 'Block 3', bgColor: 'bg-green-200', items: ['Item 9', 'Item 10', 'Item 11', 'Item 12'] },
+                        { title: 'Block 4', bgColor: 'bg-yellow-200', items: ['Item 13', 'Item 14', 'Item 15', 'Item 16'] }
+                    ],
+                    draggedItem: null,
+                    draggedBlockIndex: null,
+
+                    dragStart(event, blockIndex, itemIndex) {
+                        this.draggedItem = this.blocks[blockIndex].items[itemIndex];
+                        this.draggedBlockIndex = blockIndex;
+                    },
+
+                    dragOver(event, blockIndex) {
+                        this.blocks[blockIndex].bgColor = this.blocks[blockIndex].bgColor.replace('200', '300');
+                    },
+
+                    drop(event, blockIndex) {
+                        if (this.draggedItem) {
+                            this.blocks[this.draggedBlockIndex].items = this.blocks[this.draggedBlockIndex].items.filter(item => item !== this.draggedItem);
+                            this.blocks[blockIndex].items.push(this.draggedItem);
+                            this.draggedItem = null;
+                            this.draggedBlockIndex = null;
+                        }
+                        this.blocks[blockIndex].bgColor = this.blocks[blockIndex].bgColor.replace('300', '200');
+                    }
+                }
+            }
+        </script>
+
+
+    </body>
+
+</html>

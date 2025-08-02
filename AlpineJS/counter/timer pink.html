@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+        <style type="text/tailwindcss">
+            @layer components {
+                .bg-home {
+                    background-color: #330000;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 800 400'%3E%3Cdefs%3E%3CradialGradient id='a' cx='396' cy='281' r='514' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23D18'/%3E%3Cstop offset='1' stop-color='%23330000'/%3E%3C/radialGradient%3E%3ClinearGradient id='b' gradientUnits='userSpaceOnUse' x1='400' y1='148' x2='400' y2='333'%3E%3Cstop offset='0' stop-color='%23FA3' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23FA3' stop-opacity='0.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23a)' width='800' height='400'/%3E%3Cg fill-opacity='0.4'%3E%3Ccircle fill='url(%23b)' cx='267.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='532.5' cy='61' r='300'/%3E%3Ccircle fill='url(%23b)' cx='400' cy='30' r='300'/%3E%3C/g%3E%3C/svg%3E");
+                    background-attachment: fixed;
+                    background-size: cover;
+                    background-position: center center;
+                }
+                .timer-circle {
+                    @apply flex
+                    bg-white bg-opacity-10
+                    w-[6.5rem]
+                    h-[6.5rem]
+                    rounded-full
+                    md:w-[7.5rem]
+                    md:h-[7.5rem]
+                    lg:w-[8.5rem]
+                    lg:h-[8.5rem];
+                }
+                .timer-circle div {
+                    @apply text-white m-auto text-center;
+                }
+                .timer-count {
+                    @apply block font-bold text-4xl md:text-5xl lg:text-6xl;
+                }
+                .timer-type {
+                    @apply block text-sm;
+                }
+                .social-link {
+                    @apply inline-block
+                    w-10
+                    h-10
+                    bg-white bg-opacity-80
+                    rounded-full
+                    inline-flex;
+                }
+        }
+        </style>
+    </head>
+
+    <body class="font-primary antialiased">
+        <div class="bg-home px-8 w-full">
+            <div class="flex flex-col justify-between mx-auto py-12 md:max-w-2xl lg:max-w-3xl min-h-screen">
+                <div>
+                    <!-- Countdown timer -->
+                    <div
+                        class="flex flex-wrap justify-center gap-4"
+                        x-data="timer()"
+                        x-init="countdown()"
+                    >
+                        <div class="timer-circle">
+                            <div>
+                                <span
+                                    class="timer-count"
+                                    x-text="days"
+                                ></span>
+                                <span class="timer-type">Days</span>
+                            </div>
+                        </div>
+                        <div class="timer-circle">
+                            <div>
+                                <span
+                                    class="timer-count"
+                                    x-text="hours"
+                                ></span>
+                                <span class="timer-type">Hours</span>
+                            </div>
+                        </div>
+                        <div class="timer-circle">
+                            <div>
+                                <span
+                                    class="timer-count"
+                                    x-text="minutes"
+                                ></span>
+                                <span class="timer-type">Minutes</span>
+                            </div>
+                        </div>
+                        <div class="timer-circle">
+                            <div>
+                                <span
+                                    class="timer-count"
+                                    x-text="seconds"
+                                ></span>
+                                <span class="timer-type">Seconds</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Countdown timer ends -->
+                    <div class="mt-12 text-center text-white">
+                        <h1 class="font-bold text-4xl md:text-5xl">
+                            Project Coming Soon
+                        </h1>
+                        <p class="pt-4 text-lg md:text-xl">
+                            We love to create dependable business solutions for
+                            companies of all sizes and any industry. Our goal is
+                            to improve accuracy and efficiency to reduce
+                            operational costs
+                        </p>
+                    </div>
+                    <form
+                        action=""
+                        class="md:flex md:mx-auto mt-8 md:max-w-lg"
+                    >
+                        <div class="relative">
+                            <input
+                                id="email"
+                                type="email"
+                                placeholder="Email address"
+                                class="flex-grow px-8 pt-5 pb-3 rounded-full md:rounded-r-none w-full peer placeholder-transparent"
+                            />
+                            <label
+                                for="email"
+                                class="top-2 peer-focus:top-2 peer-placeholder-shown:top-4 left-8 absolute font-bold peer-focus:font-bold peer-placeholder-shown:font-normal text-gray-700 text-xs peer-focus:text-xs peer-placeholder-shown:text-base transition-all cursor-text"
+                            >Email address</label>
+                        </div>
+                        <button
+                            type="submit"
+                            class="bg-pink-800 mt-4 md:mt-0 px-8 rounded-full md:rounded-l-none w-full md:w-48 h-14 font-bold text-center text-sm text-white uppercase"
+                        >
+                            Sign up
+                        </button>
+                    </form>
+                </div>
+                <footer class="mt-8">
+                    <img
+                        src="images/logo.svg"
+                        class="opacity-80 mx-auto h-10"
+                        alt=""
+                    />
+                    <div class="space-x-2 mx-auto mt-4 text-center text-lg text-pink-800">
+                        <a
+                            href="#"
+                            class="social-link"
+                        >
+                            <i class="m-auto fa-facebook-f fab"></i>
+                        </a>
+                        <a
+                            href="#"
+                            class="social-link"
+                        >
+                            <i class="m-auto fa-twitter fab"></i>
+                        </a>
+                        <a
+                            href="#"
+                            class="social-link"
+                        >
+                            <i class="m-auto fa-pinterest-p fab"></i>
+                        </a>
+                        <a
+                            href="#"
+                            class="social-link"
+                        >
+                            <i class="m-auto fa-instagram fab"></i>
+                        </a>
+                        <a
+                            href="#"
+                            class="social-link"
+                        >
+                            <i class="m-auto fa-linkedin-in fab"></i>
+                        </a>
+                    </div>
+                </footer>
+            </div>
+        </div>
+        <script>
+            function timer() {
+                return {
+                    days: "00",
+                    hours: "00",
+                    minutes: "00",
+                    seconds: "00",
+                    endTime: new Date(
+                        "December 31, 2024 23:59:59 GMT+0530"
+                    ).getTime(),
+                    now: new Date().getTime(),
+                    timeLeft: 0,
+                    countdown: function () {
+                        let counter = setInterval(() => {
+                            this.now = new Date().getTime();
+                            this.timeLeft = (this.endTime - this.now) / 1000;
+                            this.seconds = this.format(this.timeLeft % 60);
+                            this.minutes = this.format(this.timeLeft / 60) % 60;
+                            this.hours =
+                                this.format(this.timeLeft / (60 * 60)) % 24;
+                            this.days = this.format(
+                                this.timeLeft / (60 * 60 * 24)
+                            );
+                            if (this.timeLeft <= 0) {
+                                clearInterval(counter);
+                                this.seconds = "00";
+                                this.minutes = "00";
+                                this.hours = "00";
+                                this.days = "00";
+                            }
+                        }, 1000);
+                    },
+                    format: function (value) {
+                        if (value < 10) {
+                            return "0" + Math.floor(value);
+                        } else return Math.floor(value);
+                    },
+                };
+            }
+        </script>
+    </body>
+
+</html>

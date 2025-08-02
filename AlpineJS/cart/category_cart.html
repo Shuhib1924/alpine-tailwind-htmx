@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/@alpinejs/persist"
+            defer
+        ></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <style type="text/tailwindcss">
+            input{ @apply border-2 border-black; }
+        </style>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{
+            cart: $persist([]),
+            category: '',
+            product: '',
+            getcategories(){
+                return [...new Set(this.cart.map(item => item.category))]
+            }
+        }">
+            <div x-text="`cart: ${JSON.stringify(cart, null, 2)}`"></div>
+            <form @submit.prevent="cart.push({'category' : category, 'product': product}); category = ''; product = ''">
+                <input
+                    type="text"
+                    x-model="category"
+                >
+                <input
+                    type="text"
+                    x-model="product"
+                >
+                <button
+                    class="bg-green-500 p-2"
+                    type="submit"
+                > add</button>
+                <button
+                    type="button"
+                    class="bg-red-500 p-2"
+                    @click="cart.pop()"
+                >remove</button>
+            </form>
+            <div class="space-y-3 m-4 w-fit">
+                <template x-for="category in getcategories">
+                    <div class="border-2 border-orange-400 p-3 rounded-lg">
+                        <div x-text="category"></div>
+                        <template x-for="item in cart">
+                            <template x-if="item.category == category">
+                                <div
+                                    class="pl-4"
+                                    x-text="item.product"
+                                ></div>
+                            </template>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </body>
+
+</html>

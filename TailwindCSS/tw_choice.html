@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>tw choice</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://unpkg.com/htmx.org"></script>
+    </head>
+
+    <body>
+
+        <form
+            hx-post="test/"
+            hx-trigger="submit"
+        >
+            <h3 x-text="state"></h3>
+
+            <div
+                id="data"
+                x-data="{ state: false }"
+                class="relative w-fit"
+                @click="state = !state"
+            >
+                <input
+                    type="checkbox"
+                    id="image1"
+                    name="variations[]"
+                    value="ssv1"
+                    class="hidden"
+                    x-model="state"
+                >
+                <img
+                    :class="state && 'border-4 border-green-400'"
+                    class="bg-black/80 rounded-xl object-cover size-20"
+                    src="https://picsum.photos/300/300"
+                >
+                <div class="absolute inset-0 bg-black/30 rounded-xl"></div>
+                <h1 class="absolute inset-0 flex justify-center items-center font-bold text-white">test</h1>
+            </div>
+            <div
+                id="data"
+                x-data="{ state: false }"
+                class="relative w-fit"
+                @click="state = !state"
+            >
+                <input
+                    type="checkbox"
+                    id="image1"
+                    name="variations[]"
+                    value="ssv2"
+                    class="hidden"
+                    x-model="state"
+                >
+                <img
+                    :class="state && 'border-4 border-green-400'"
+                    class="bg-black/80 rounded-xl object-cover size-20"
+                    src="https://picsum.photos/301/300"
+                >
+                <div class="absolute inset-0 bg-black/30 rounded-xl"></div>
+                <h1 class="absolute inset-0 flex justify-center items-center font-bold text-white">test</h1>
+            </div>
+
+            <button type="submit">Submit</button>
+        </form>
+        <div class="h-30"></div>
+        <form hx-post="help/">
+            <div>
+                <input
+                    type="checkbox"
+                    id="ch1"
+                    name="va1"
+                    value="asbxce"
+                    class="hidden peer/a"
+                >
+
+                <label
+                    for="ch1"
+                    class="peer-checked/a:opacity-50"
+                >
+                    <img
+                        src="https://picsum.photos/300/300"
+                        alt=""
+                    >
+                </label>
+            </div>
+            <button type="submit">submit</button>
+        </form>
+
+        <div class="inline-block relative">
+            <input
+                type="checkbox"
+                id="cid"
+                class="hidden peer"
+            />
+            <label
+                for="cid"
+                class="peer-checked:border-4 peer-checked:border-green-500 rounded-xl w-32 h-32 object-cover"
+            >
+                <img
+                    src="https://picsum.photos/300/300"
+                    alt="Checkbox Image"
+                />
+            </label>
+        </div>
+        <hr>
+        <div class="inline-block relative">
+            <input
+                ty="checkbox"
+                id="checkbox"
+                class="hidden peer"
+            />
+            <label
+                for="checkbox"
+                class="peer-checked:border-2 peer-checked:border-green-500 peer-checked:opacity-50 peer-checked:rounded-md cursor-pointer"
+            >
+                <img
+                    src="https://picsum.photos/300/300"
+                    alt="Checkbox Image"
+                    class="peer-checked:border-2 peer-checked:border-green-500 w-32 h-32 object-cover"
+                />
+            </label>
+        </div>
+    </body>
+
+</html>

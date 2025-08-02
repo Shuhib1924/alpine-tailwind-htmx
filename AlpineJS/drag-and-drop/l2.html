@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <link
+            rel="stylesheet"
+            href="style.min.css"
+        >
+        <script
+            defer
+            src="alp-persist.min.js"
+        ></script>
+        <script
+            defer
+            src="alpine.min.js"
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{item:null}"
+            class="place-content-center gap-4 grid h-screen"
+        >
+            <div
+                id="return"
+                x-ref="return"
+            >
+                <div
+                    draggable="true"
+                    x-ref="item"
+                    @dragstart="(event)=>{item=$el}"
+                    class="place-items-center grid bg-blue-300 cursor-grab size-24"
+                >drag me</div>
+            </div>
+            <div class="flex space-x-4">
+                <div
+                    @dragover.prevent
+                    @drop="(event) => {
+                                        item ? $el.appendChild(item) : event.preventDefault();
+                                        item = null;
+                                    }"
+                    class="flex flex-col justify-center items-center gap-3 border-2 border-dashed broder-gray-400 size-48"
+                >
+                    <span>drag here</span>
+                </div>
+                <div
+                    class="flex flex-col justify-center items-center space-y-3 border-2 border-dashed broder-gray-400 size-48"
+                    @dragover.prevent
+                    @drop="(event) => {
+                                        item ? $refs.return.appendChild(item) : event.preventDefault();
+                                        item = null;
+                                    }"
+                >
+                    <span>return</span>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

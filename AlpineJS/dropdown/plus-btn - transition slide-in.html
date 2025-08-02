@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <section
+            x-data="{isOpen : false}"
+            class="relative mt-8"
+        >
+            <!-- Round Button -->
+            <button
+                class="bg-yellow-500 hover:bg-yellow-800 shadow mb-4 ml-44 rounded-full w-12 h-12 text-center text-gray-700 hover:text-white focus:outline-none transform transition duration-200"
+                @click="isOpen = !isOpen"
+                @click.away="isOpen = false"
+                :class="{'rotate-45':isOpen}"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="mx-auto w-8 h-8"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                    />
+                </svg>
+            </button>
+
+            <!-- The Menu that we animate with transitions -->
+            <div
+                class="absolute bg-white shadow-2xl border rounded-lg w-44"
+                x-show="isOpen"
+                x-transition:enter="transition ease-in-out duration-1000"
+                x-transition:enter-start="transform origin-top scale-y-0 opacity-50 shadow-none"
+                x-transition:enter-end="transform origin-top scale-y-100 opacity-100 shadow-2xl"
+                x-transition:leave="transition ease-in-out duration-200"
+                x-transition:leave-start="transform origin-top scale-y-100 opacity-100 shadow-2xl"
+                x-transition:leave-end="transform origin-top scale-y-0 opacity-50 shadow-none"
+            >
+                <ul
+                    id="example"
+                    class="divide-y text-md"
+                >
+                    <li>
+                        <a
+                            href="#"
+                            class="block hover:bg-yellow-100 p-3"
+                        >More information</a>
+                    </li>
+                    <li>
+                        <a
+                            href="#"
+                            class="block hover:bg-yellow-100 p-3"
+                        >Contact</a>
+                    </li>
+                    <li>
+                        <a
+                            href="#"
+                            class="block hover:bg-yellow-100 p-3"
+                        >Imprint</a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </body>
+
+</html>

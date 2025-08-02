@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Performance optimization preconnects -->
+    <link rel="preconnect" href="https://www.youtube-nocookie.com">
+    <link rel="preconnect" href="https://www.youtube.com">
+    <link rel="dns-prefetch" href="https://www.youtube-nocookie.com">
+    <link rel="dns-prefetch" href="https://i.ytimg.com">
+    
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    <title>Advanced Sequential YouTube Loader</title>
+    
+    <style>
+        /* Advanced loading animations */
+        @keyframes sequentialPulse {
+            0%, 100% { 
+                background-color: rgba(34, 197, 94, 0.1);
+                border-color: rgba(34, 197, 94, 0.3);
+            }
+            50% { 
+                background-color: rgba(34, 197, 94, 0.2);
+                border-color: rgba(34, 197, 94, 0.6);
+            }
+        }
+        
+        .loading-sequential {
+            animation: sequentialPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        .fade-in-sequential {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fade-in-sequential.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* Performance optimized transitions */
+        .video-container {
+            contain: layout style paint;
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body>
+    <div
+        x-data="{
+            links : ['rCP983diVSc', 'Rh0HtyKPvQE', 'Z5YwFH-21lg', '4F1dbot6a8A', '_VrSaS1kfq8'],
+            videoStates: {},
+            loadingQueue: [],
+            observer: null,
+            loadController: null,
+            currentLoadIndex: 0,
+            isLoading: false,
+            
+            // Initialize the advanced loading system
+            async init() {
+                this.initializeVideoStates();
+                this.setupIntersectionObserver();
+                this.loadController = new AbortController();
+                
+                // Start sequential loading with advanced async patterns
+                await this.$nextTick();
+                this.startSequentialLoading();
+            },
+            
+            // Initialize video states with advanced tracking
+            initializeVideoStates() {
+                this.links.forEach((link, index) => {
+                    this.videoStates[link] = {
+                        state: 'pending', // pending, loading, loaded, error
+                        index: index,
+                        loadStartTime: null,
+                        loadEndTime: null,
+                        retryCount: 0,
+                        abortController: new AbortController()
+                    };
+                });
+            },
+            
+            // Advanced Intersection Observer setup
+            setupIntersectionObserver() {
+                this.observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                const videoId = entry.target.dataset.videoId;
+                                if (videoId && this.videoStates[videoId]) {
+                                    this.videoStates[videoId].inViewport = true;
+                                }
+                            }
+                        });
+                    },
+                    {
+                        rootMargin: '50px',
+                        threshold: 0.1
+                    }
+                );
+            },
+            
+            // Advanced async generator for sequential loading
+            async* sequentialVideoLoader() {
+                for (let i = 0; i < this.links.length; i++) {
+                    const link = this.links[i];
+                    const state = this.videoStates[link];
+                    
+                    if (state.state === 'pending') {
+                        yield this.loadVideoAdvanced(link, i);
+                    }
+                }
+            },
+            
+            // Start the sequential loading process
+            async startSequentialLoading() {
+                if (this.isLoading) return;
+                this.isLoading = true;
+                
+                try {
+                    const loader = this.sequentialVideoLoader();
+                    
+                    for await (const loadPromise of loader) {
+                        await loadPromise;
+                        
+                        // Yield control to browser for smooth UI updates
+                        await this.yieldToMain();
+                    }
+                } catch (error) {
+                    console.error('Sequential loading error:', error);
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+            
+            // Advanced video loading with Promise-based detection
+            async loadVideoAdvanced(link, index) {
+                const state = this.videoStates[link];
+                
+                try {
+                    state.state = 'loading';
+                    state.loadStartTime = performance.now();
+                    this.currentLoadIndex = index;
+                    
+                    // Update UI smoothly using requestAnimationFrame
+                    await this.updateUISmooth();
+                    
+                    // Advanced iframe loading with timeout and retry logic
+                    const iframe = await this.createAndLoadIframe(link, index);
+                    
+                    // Wait for iframe to be fully loaded
+                    await this.waitForIframeLoad(iframe, state.abortController.signal);
+                    
+                    state.state = 'loaded';
+                    state.loadEndTime = performance.now();
+                    
+                    console.log(`Video ${link} loaded in ${state.loadEndTime - state.loadStartTime}ms`);
+                    
+                } catch (error) {
+                    await this.handleLoadError(link, error);
+                }
+            },
+            
+            // Create iframe with advanced configuration
+            async createAndLoadIframe(link, index) {
+                return new Promise((resolve, reject) => {
+                    requestAnimationFrame(() => {
+                        try {
+                            // The iframe will be created by x-show directive
+                            // We just need to signal that it's ready to show
+                            resolve({ link, index });
+                        } catch (error) {
+                            reject(error);
+                        }
+                    });
+                });
+            },
+            
+            // Advanced Promise-based iframe loading detection
+            waitForIframeLoad(iframeData, abortSignal) {
+                return new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Iframe load timeout'));
+                    }, 15000); // 15 second timeout
+                    
+                    const checkIframe = () => {
+                        if (abortSignal.aborted) {
+                            clearTimeout(timeout);
+                            reject(new Error('Load aborted'));
+                            return;
+                        }
+                        
+                        const iframe = document.querySelector(`iframe[data-video-id='${iframeData.link}']`);
+                        
+                        if (iframe) {
+                            const onLoad = () => {
+                                clearTimeout(timeout);
+                                iframe.removeEventListener('load', onLoad);
+                                iframe.removeEventListener('error', onError);
+                                resolve(iframe);
+                            };
+                            
+                            const onError = (error) => {
+                                clearTimeout(timeout);
+                                iframe.removeEventListener('load', onLoad);
+                                iframe.removeEventListener('error', onError);
+                                reject(error);
+                            };
+                            
+                            iframe.addEventListener('load', onLoad);
+                            iframe.addEventListener('error', onError);
+                            
+                            // If iframe is already loaded
+                            if (iframe.complete || iframe.readState === 'complete') {
+                                onLoad();
+                            }
+                        } else {
+                            // Retry checking for iframe
+                            requestAnimationFrame(checkIframe);
+                        }
+                    };
+                    
+                    checkIframe();
+                });
+            },
+            
+            // Advanced error handling with retry logic
+            async handleLoadError(link, error) {
+                const state = this.videoStates[link];
+                state.retryCount++;
+                
+                console.error(`Error loading video ${link} (attempt ${state.retryCount}):`, error);
+                
+                if (state.retryCount < 3) {
+                    // Exponential backoff retry
+                    const delay = Math.pow(2, state.retryCount) * 1000;
+                    await this.delay(delay);
+                    
+                    // Reset state and retry
+                    state.state = 'pending';
+                    await this.loadVideoAdvanced(link, state.index);
+                } else {
+                    state.state = 'error';
+                    console.error(`Failed to load video ${link} after ${state.retryCount} attempts`);
+                }
+            },
+            
+            // Yield control to main thread for smooth UI
+            yieldToMain() {
+                return new Promise(resolve => {
+                    if ('scheduler' in window && 'postTask' in window.scheduler) {
+                        window.scheduler.postTask(resolve, { priority: 'user-blocking' });
+                    } else {
+                        setTimeout(resolve, 0);
+                    }
+                });
+            },
+            
+            // Smooth UI updates using requestAnimationFrame
+            updateUISmooth() {
+                return new Promise(resolve => {
+                    requestAnimationFrame(() => {
+                        this.$nextTick(() => {
+                            resolve();
+                        });
+                    });
+                });
+            },
+            
+            // Utility delay function
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            },
+            
+            // Get video state
+            getVideoState(link) {
+                return this.videoStates[link]?.state || 'pending';
+            },
+            
+            // Get embed URL with original parameters
+            getEmbedUrl(link) {
+                return `https://www.youtube-nocookie.com/embed/${link}?showinfo=0&autoplay=1&mute=1&playlist=${link}&loop=1&start=40&end=43&color=white&controls=0&modestbranding=0&playsinline=0&rel=0&enablejsapi=1`;
+            },
+            
+            // Check if video should be visible
+            shouldShowVideo(link) {
+                const state = this.getVideoState(link);
+                return state === 'loading' || state === 'loaded';
+            },
+            
+            // Cleanup function
+            cleanup() {
+                if (this.observer) {
+                    this.observer.disconnect();
+                }
+                
+                if (this.loadController) {
+                    this.loadController.abort();
+                }
+                
+                // Cleanup individual video controllers
+                Object.values(this.videoStates).forEach(state => {
+                    if (state.abortController) {
+                        state.abortController.abort();
+                    }
+                });
+            },
+            
+            // Advanced performance monitoring
+            getLoadingStats() {
+                const states = Object.values(this.videoStates);
+                return {
+                    pending: states.filter(s => s.state === 'pending').length,
+                    loading: states.filter(s => s.state === 'loading').length,
+                    loaded: states.filter(s => s.state === 'loaded').length,
+                    error: states.filter(s => s.state === 'error').length,
+                    avgLoadTime: states
+                        .filter(s => s.loadEndTime && s.loadStartTime)
+                        .reduce((acc, s) => acc + (s.loadEndTime - s.loadStartTime), 0) / 
+                        states.filter(s => s.loadEndTime && s.loadStartTime).length || 0
+                };
+            }
+        }"
+        x-init="init()"
+        x-on:beforeunload.window="cleanup()"
+        class="place-content-center gap-4 grid grid-cols-2 h-screen"
+    >
+        <template x-for="(link, index) in links" :key="link">
+            <div 
+                class="relative border-4 border-green-400 w-1/2 aspect-video overflow-hidden video-container"
+                :class="{
+                    'loading-sequential': getVideoState(link) === 'loading',
+                    'border-red-400': getVideoState(link) === 'error'
+                }"
+                x-ref="videoContainer"
+                :data-video-id="link"
+                x-init="observer && observer.observe($el)"
+            >
+                <div class="top-1/2 absolute w-full aspect-9/16 -translate-y-1/2">
+                    
+                    <!-- Loading State -->
+                    <div 
+                        x-show="getVideoState(link) === 'loading'"
+                        class="flex justify-center items-center bg-green-50 w-full h-full"
+                    >
+                        <div class="text-center">
+                            <div class="mx-auto mb-2 border-4 border-green-400 border-t-transparent rounded-full w-8 h-8 spinner"></div>
+                            <div class="font-medium text-green-600 text-sm">
+                                Loading Video <span x-text="index + 1"></span>
+                            </div>
+                            <div class="mt-1 text-green-500 text-xs">
+                                ID: <span x-text="link" class="font-mono"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Error State -->
+                    <div 
+                        x-show="getVideoState(link) === 'error'"
+                        class="flex justify-center items-center bg-red-50 w-full h-full"
+                    >
+                        <div class="text-red-600 text-center">
+                            <div class="mb-2 text-2xl">⚠️</div>
+                            <div class="font-medium text-sm">Load Failed</div>
+                            <div class="mt-1 text-xs" x-text="link"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Video iframe (original structure) -->
+                    <iframe
+                        x-show="shouldShowVideo(link)"
+                        x-transition.opacity.duration.400ms
+                        :data-video-id="link"
+                        :src="getVideoState(link) === 'loading' || getVideoState(link) === 'loaded' ? getEmbedUrl(link) : ''"
+                        class="opacity-50 w-full h-full pointer-events-none fade-in-sequential"
+                        :class="{ 'loaded': getVideoState(link) === 'loaded' }"
+                        frameborder="0"
+                        allowfullscreen
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        loading="lazy"
+                    ></iframe>
+                    
+                </div>
+            </div>
+        </template>
+        
+        <!-- Advanced Performance Dashboard -->
+        <div class="right-4 bottom-4 fixed bg-white bg-opacity-90 shadow-lg backdrop-blur-sm p-3 rounded-lg font-mono text-xs" x-data="{ showStats: false }">
+            <button @click="showStats = !showStats" class="text-gray-600 hover:text-gray-800">
+                📊 Stats
+            </button>
+            <div x-show="showStats" x-transition class="space-y-1 mt-2">
+                <div>Loading: <span x-text="getLoadingStats().loading" class="text-blue-600"></span></div>
+                <div>Loaded: <span x-text="getLoadingStats().loaded" class="text-green-600"></span></div>
+                <div>Errors: <span x-text="getLoadingStats().error" class="text-red-600"></span></div>
+                <div>Avg Load: <span x-text="Math.round(getLoadingStats().avgLoadTime)" class="text-purple-600"></span>ms</div>
+                <div>Current: <span x-text="currentLoadIndex + 1"></span>/<span x-text="links.length"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Advanced performance optimizations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Preload YouTube iframe API
+            const script = document.createElement('script');
+            script.src = 'https://www.youtube.com/iframe_api';
+            script.async = true;
+            document.head.appendChild(script);
+            
+            // Optimize scroll performance
+            if ('scrollBehavior' in document.documentElement.style) {
+                document.documentElement.style.scrollBehavior = 'smooth';
+            }
+            
+            // Memory cleanup on page unload
+            window.addEventListener('beforeunload', () => {
+                // Cleanup any remaining intervals/timeouts
+                for (let i = 1; i < 99999; i++) window.clearTimeout(i);
+            });
+        });
+        
+        // Advanced error boundary
+        window.addEventListener('error', (event) => {
+            console.error('Global error caught:', event.error);
+        });
+        
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('Unhandled promise rejection:', event.reason);
+        });
+    </script>
+</body>
+</html>
+

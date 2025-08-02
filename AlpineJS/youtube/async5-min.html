@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced YouTube Video Loader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.10/cdn.min.js" defer></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="mx-auto px-4 py-8 container" x-data="{
+        videoIds: ['rCP983diVSc', 'Rh0HtyKPvQE', 'Z5YwFH-21lg', '4F1dbot6a8A', '_VrSaS1kfq8'],
+        videos: {},
+        stats: {
+            pageLoadTime: Date.now(),
+            totalElapsedTime: 0,
+            concurrentDownloads: 0,
+            totalLoaded: 0,
+            totalErrors: 0,
+            totalPending: 5,
+            avgLoadTime: 0,
+            fastestLoad: null,
+            slowestLoad: null
+        },
+        maxConcurrent: 3,
+        loadQueue: [],
+        
+        init() {
+            // Initialize video states
+            this.videoIds.forEach(id => {
+                this.videos[id] = {
+                    id: id,
+                    state: 'pending',
+                    startTime: null,
+                    endTime: null,
+                    loadDuration: 0,
+                    thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+                    embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=1&rel=0&playsinline=1`,
+                    retries: 0,
+                    error: null
+                };
+                this.loadQueue.push(id);
+            });
+            
+            // Start loading process
+            this.processLoadQueue();
+            
+            // Update elapsed time every 100ms
+            setInterval(() => {
+                this.updateElapsedTime();
+            }, 100);
+        },
+        
+        updateElapsedTime() {
+            this.stats.totalElapsedTime = (Date.now() - this.stats.pageLoadTime) / 1000;
+        },
+        
+        processLoadQueue() {
+            while (this.loadQueue.length > 0 && this.stats.concurrentDownloads < this.maxConcurrent) {
+                const videoId = this.loadQueue.shift();
+                this.loadVideo(videoId);
+            }
+        },
+        
+        async loadVideo(id) {
+            const video = this.videos[id];
+            
+            // Update state to loading
+            video.state = 'loading';
+            video.startTime = Date.now();
+            this.stats.concurrentDownloads++;
+            this.stats.totalPending--;
+            
+            try {
+                // Simulate realistic loading with thumbnail preload
+                await this.preloadThumbnail(video.thumbnailUrl);
+                
+                // Add random delay to simulate real loading conditions
+                const randomDelay = Math.random() * 2000 + 1000; // 1-3 seconds
+                await new Promise(resolve => setTimeout(resolve, randomDelay));
+                
+                // Mark as loaded
+                video.state = 'loaded';
+                video.endTime = Date.now();
+                video.loadDuration = (video.endTime - video.startTime) / 1000;
+                
+                this.stats.totalLoaded++;
+                this.updateLoadingStats();
+                
+            } catch (error) {
+                video.state = 'error';
+                video.endTime = Date.now();
+                video.loadDuration = (video.endTime - video.startTime) / 1000;
+                video.error = error.message;
+                this.stats.totalErrors++;
+                
+                // Retry logic
+                if (video.retries < 2) {
+                    video.retries++;
+                    setTimeout(() => {
+                        video.state = 'pending';
+                        this.loadQueue.push(id);
+                        this.processLoadQueue();
+                    }, 1000 * video.retries);
+                }
+            } finally {
+                this.stats.concurrentDownloads--;
+                this.processLoadQueue(); // Process next in queue
+            }
+        },
+        
+        preloadThumbnail(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = resolve;
+                img.onerror = reject;
+                img.src = url;
+            });
+        },
+        
+        updateLoadingStats() {
+            const loadedVideos = Object.values(this.videos).filter(v => v.state === 'loaded');
+            
+            if (loadedVideos.length > 0) {
+                const totalTime = loadedVideos.reduce((sum, v) => sum + v.loadDuration, 0);
+                this.stats.avgLoadTime = totalTime / loadedVideos.length;
+                
+                const loadTimes = loadedVideos.map(v => v.loadDuration);
+                this.stats.fastestLoad = Math.min(...loadTimes);
+                this.stats.slowestLoad = Math.max(...loadTimes);
+            }
+        },
+        
+        getStateColor(state) {
+            switch(state) {
+                case 'pending': return 'border-gray-300 bg-gray-50';
+                case 'loading': return 'border-blue-400 bg-blue-50';
+                case 'loaded': return 'border-green-400 bg-green-50';
+                case 'error': return 'border-red-400 bg-red-50';
+                default: return 'border-gray-300 bg-gray-50';
+            }
+        },
+        
+        formatTime(seconds) {
+            return seconds ? seconds.toFixed(2) + 's' : '0.00s';
+        },
+        
+        getProgressPercentage() {
+            return ((this.stats.totalLoaded + this.stats.totalErrors) / this.videoIds.length) * 100;
+        }
+    }" x-init="init()">
+    
+        <!-- Header -->
+        <div class="mb-8 text-center">
+            <h1 class="mb-2 font-bold text-gray-800 text-4xl">🎬 Enhanced YouTube Video Loader</h1>
+            <p class="text-gray-600">Real-time performance monitoring with concurrent loading tracking</p>
+        </div>
+        
+        <!-- Real-Time Dashboard -->
+        <div class="bg-white shadow-lg mb-8 p-6 rounded-xl">
+            <h2 class="flex items-center mb-6 font-bold text-gray-800 text-2xl">
+                📊 Real-Time Performance Dashboard
+                <span class="bg-blue-100 ml-auto px-3 py-1 rounded-full font-normal text-blue-600 text-sm" 
+                      x-text="'⏱️ ' + formatTime(stats.totalElapsedTime) + ' elapsed'"></span>
+            </h2>
+            
+            <!-- Key Metrics Grid -->
+            <div class="gap-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 mb-6">
+                <div class="bg-blue-50 p-4 border border-blue-200 rounded-lg text-center">
+                    <div class="font-bold text-blue-600 text-2xl" x-text="stats.concurrentDownloads"></div>
+                    <div class="font-medium text-blue-700 text-sm">Concurrent Downloads</div>
+                </div>
+                
+                <div class="bg-green-50 p-4 border border-green-200 rounded-lg text-center">
+                    <div class="font-bold text-green-600 text-2xl" x-text="stats.totalLoaded"></div>
+                    <div class="font-medium text-green-700 text-sm">Loaded</div>
+                </div>
+                
+                <div class="bg-yellow-50 p-4 border border-yellow-200 rounded-lg text-center">
+                    <div class="font-bold text-yellow-600 text-2xl" x-text="stats.totalPending"></div>
+                    <div class="font-medium text-yellow-700 text-sm">Pending</div>
+                </div>
+                
+                <div class="bg-red-50 p-4 border border-red-200 rounded-lg text-center">
+                    <div class="font-bold text-red-600 text-2xl" x-text="stats.totalErrors"></div>
+                    <div class="font-medium text-red-700 text-sm">Errors</div>
+                </div>
+                
+                <div class="bg-purple-50 p-4 border border-purple-200 rounded-lg text-center">
+                    <div class="font-bold text-purple-600 text-lg" x-text="formatTime(stats.avgLoadTime)"></div>
+                    <div class="font-medium text-purple-700 text-sm">Avg Load Time</div>
+                </div>
+                
+                <div class="bg-indigo-50 p-4 border border-indigo-200 rounded-lg text-center">
+                    <div class="font-bold text-indigo-600 text-lg" x-text="Math.round(getProgressPercentage()) + '%'"></div>
+                    <div class="font-medium text-indigo-700 text-sm">Progress</div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-medium text-gray-700 text-sm">Overall Loading Progress</span>
+                    <span class="text-gray-500 text-sm" x-text="`${stats.totalLoaded + stats.totalErrors}/${videoIds.length} videos processed`"></span>
+                </div>
+                <div class="bg-gray-200 rounded-full w-full h-3">
+                    <div class="bg-gradient-to-r from-blue-500 to-green-500 rounded-full h-3 transition-all duration-500 ease-out"
+                         :style="`width: ${getProgressPercentage()}%`"></div>
+                </div>
+            </div>
+            
+            <!-- Detailed Statistics -->
+            <div class="gap-4 grid grid-cols-1 md:grid-cols-3">
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="mb-2 font-semibold text-gray-800">⚡ Performance Stats</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Fastest Load:</span>
+                            <span class="font-medium text-green-600" x-text="formatTime(stats.fastestLoad)"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Slowest Load:</span>
+                            <span class="font-medium text-red-600" x-text="formatTime(stats.slowestLoad)"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Queue Length:</span>
+                            <span class="font-medium" x-text="loadQueue.length"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="mb-2 font-semibold text-gray-800">🎯 Loading Strategy</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Max Concurrent:</span>
+                            <span class="font-medium" x-text="maxConcurrent"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Active Loads:</span>
+                            <span class="font-medium text-blue-600" x-text="stats.concurrentDownloads"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Success Rate:</span>
+                            <span class="font-medium text-green-600" 
+                                  x-text="(stats.totalLoaded / Math.max(1, stats.totalLoaded + stats.totalErrors) * 100).toFixed(0) + '%'"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="mb-2 font-semibold text-gray-800">⏱️ Timing Info</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Page Load Time:</span>
+                            <span class="font-medium" x-text="new Date(stats.pageLoadTime).toLocaleTimeString()"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Total Elapsed:</span>
+                            <span class="font-medium text-blue-600" x-text="formatTime(stats.totalElapsedTime)"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Avg Load Time:</span>
+                            <span class="font-medium text-purple-600" x-text="formatTime(stats.avgLoadTime)"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video Grid -->
+        <div class="gap-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-8">
+            <template x-for="id in videoIds" :key="id">
+                <div class="shadow-lg hover:shadow-xl rounded-xl overflow-hidden transition-all duration-300"
+                     :class="getStateColor(videos[id].state)">
+                    
+                    <!-- Video Container -->
+                    <div class="relative bg-black aspect-video">
+                        <!-- Pending State -->
+                        <template x-if="videos[id].state === 'pending'">
+                            <div class="absolute inset-0 flex justify-center items-center bg-gray-100">
+                                <div class="text-gray-600 text-center">
+                                    <div class="mb-2 text-4xl">⏳</div>
+                                    <div class="font-medium">Queued</div>
+                                    <div class="mt-1 text-sm">Waiting to load...</div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- Loading State -->
+                        <template x-if="videos[id].state === 'loading'">
+                            <div class="absolute inset-0 flex justify-center items-center bg-blue-50">
+                                <div class="text-center">
+                                    <div class="mx-auto mb-4 border-b-2 border-blue-600 rounded-full w-12 h-12 animate-spin"></div>
+                                    <div class="font-medium text-blue-700">Loading Video...</div>
+                                    <div class="mt-1 text-blue-600 text-sm" 
+                                         x-text="'Started: ' + formatTime((Date.now() - videos[id].startTime) / 1000) + ' ago'"></div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- Loaded State -->
+                        <template x-if="videos[id].state === 'loaded'">
+                            <iframe class="w-full h-full" 
+                                    :src="videos[id].embedUrl"
+                                    frameborder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen></iframe>
+                        </template>
+                        
+                        <!-- Error State -->
+                        <template x-if="videos[id].state === 'error'">
+                            <div class="absolute inset-0 flex justify-center items-center bg-red-50">
+                                <div class="text-red-600 text-center">
+                                    <div class="mb-2 text-4xl">❌</div>
+                                    <div class="font-medium">Load Failed</div>
+                                    <div class="mt-1 text-sm" x-text="'Retries: ' + videos[id].retries"></div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    
+                    <!-- Video Info -->
+                    <div class="bg-white p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-semibold text-gray-800">Video ID: <span x-text="id"></span></h3>
+                            <span class="px-2 py-1 rounded-full font-medium text-xs"
+                                  :class="{
+                                      'bg-gray-200 text-gray-700': videos[id].state === 'pending',
+                                      'bg-blue-200 text-blue-700': videos[id].state === 'loading',
+                                      'bg-green-200 text-green-700': videos[id].state === 'loaded',
+                                      'bg-red-200 text-red-700': videos[id].state === 'error'
+                                  }"
+                                  x-text="videos[id].state.toUpperCase()"></span>
+                        </div>
+                        
+                        <!-- Timing Information -->
+                        <div class="space-y-1 text-gray-600 text-sm">
+                            <template x-if="videos[id].state === 'loading'">
+                                <div class="flex justify-between">
+                                    <span>Loading for:</span>
+                                    <span class="font-medium text-blue-600" 
+                                          x-text="formatTime((Date.now() - videos[id].startTime) / 1000)"></span>
+                                </div>
+                            </template>
+                            
+                            <template x-if="videos[id].state === 'loaded' || videos[id].state === 'error'">
+                                <div class="flex justify-between">
+                                    <span>Load Time:</span>
+                                    <span class="font-medium" 
+                                          :class="videos[id].state === 'loaded' ? 'text-green-600' : 'text-red-600'"
+                                          x-text="formatTime(videos[id].loadDuration)"></span>
+                                </div>
+                            </template>
+                            
+                            <template x-if="videos[id].startTime">
+                                <div class="flex justify-between">
+                                    <span>Started:</span>
+                                    <span class="font-medium" x-text="new Date(videos[id].startTime).toLocaleTimeString()"></span>
+                                </div>
+                            </template>
+                            
+                            <template x-if="videos[id].endTime">
+                                <div class="flex justify-between">
+                                    <span>Completed:</span>
+                                    <span class="font-medium" x-text="new Date(videos[id].endTime).toLocaleTimeString()"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-gray-600 text-sm text-center">
+            <p class="mb-2">
+                🚀 <strong>Enhanced Async Loading</strong> - Real-time performance monitoring with concurrent download tracking
+            </p>
+            <p>
+                💡 Features: Timing Precision • Concurrent Control • Live Metrics • Error Recovery • Progress Tracking
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+

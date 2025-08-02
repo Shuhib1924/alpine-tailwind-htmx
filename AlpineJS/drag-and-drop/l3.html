@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{item: null}"
+            class="flex justify-center items-center gap-3 h-dvh"
+        >
+            <div
+                @dragover.prevent
+                @drop="if (item) {$el.appendChild(item); item=null}"
+                class="flex flex-col justify-center items-center gap-4 border-2 border-gray-400 border-dashed size-56"
+            >
+                <span>place 1</span>
+                <div
+                    draggable="true"
+                    @dragstart="item=$el"
+                    class="place-content-center grid bg-blue-400 cursor-grab size-24"
+                >item</div>
+            </div>
+            <div
+                @dragover.prevent
+                @drop="item ? ($el.appendChild(item), item = null) : null"
+                class="flex flex-col justify-center items-center gap-4 border-2 border-gray-400 border-dashed size-56"
+            >
+                <span>place 2</span>
+            </div>
+        </div>
+    </body>
+
+</html>

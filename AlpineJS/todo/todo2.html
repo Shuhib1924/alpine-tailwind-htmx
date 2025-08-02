@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{
+                task: '',
+                todos: JSON.parse(localStorage.getItem('todos') || '[]'),
+                init(){
+                    $watch('todos', (val)=> localStorage.setItem('todos', JSON.stringify(val)))
+                },
+                badID(){
+                    return (Math.random() * 100).toFixed(0);
+                }
+                }">
+            <h1 x-text="JSON.stringify(todos)"></h1>
+            <button @click="todos=[]; localStorage.removeItem('todos')">clear</button>
+            <hr>
+            <form @submit.prevent="todos=[].concat({ id: badID(), task: task}, todos); task='';">
+                <input
+                    type="text"
+                    class="border-2"
+                    x-model="task"
+                >
+                <button>Add</button>
+            </form>
+            <ul>
+                <template
+                    x-for="todo in todos"
+                    :key="todo.id"
+                >
+                    <li>
+                        <span x-text="todo.task"></span>
+                        <button @click="todos=todos.filter(t=> t.id !== todo.id)">X</button>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    </body>
+
+</html>

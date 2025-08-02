@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <title>Drag and Drop App</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{zone : ''}"
+            class="relative flex justify-between gap-6 bg-green-100 m-10 p-8 rounded-lg h-64"
+        >
+            <div
+                id="a"
+                class="p-10 rounded-lg w-full"
+                :class="{ 'bg-blue-100': zone === 'left', 'bg-blue-200': zone !== 'left' }"
+                @dragover.prevent="zone = 'left'"
+                @dragleave.prevent="zone = ''"
+                @drop.prevent="(e) => {if(zone === 'left') {
+                    const id =e.dataTransfer.getData('text/plain');
+                    const element = document.getElementById(id);
+                    e.currentTarget.appendChild(element);
+                    zone = '';
+                    }}"
+            >
+                <div
+                    id="a1"
+                    class="bg-orange-300 rounded-lg w-full h-full"
+                    draggable="true"
+                    @dragstart="(e) => {e.dataTransfer.setData('text/plain', e.target.id); e.target.classList.add('bg-yellow-300')};"
+                    @dragend="$el.classList.remove('bg-yellow-300')"
+                ></div>
+            </div>
+            <div
+                id="b"
+                class="bg-blue-200 p-10 rounded-lg w-full"
+                :class="{ 'bg-blue-100': zone === 'right', 'bg-blue-200': zone !== 'right' }"
+                @dragover.prevent="zone = 'right'"
+                @dragleave.prevent="zone = ''"
+                @drop.prevent="(e) => {if(zone === 'right') {
+                    const id =e.dataTransfer.getData('text/plain');
+                    const element = document.getElementById(id);
+                    e.currentTarget.appendChild(element);
+                    zone = '';
+                    }}"
+            >
+            </div>
+        </div>
+    </body>
+
+</html>

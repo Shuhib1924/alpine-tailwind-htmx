@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            defer
+            src="./alp-persist.min.js"
+        ></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{item: null}"
+            class="flex justify-center items-center h-screen"
+        >
+            <div class="space-y-4">
+                <div
+                    class="flex justify-center items-center bg-red-300 cursor-grab size-24"
+                    draggable="true"
+                    @dragstart="(event) => {item=event.target; $el.classList.add('bg-blue-300');}"
+                    @dragend="event.target.classList.add('bg-green-400');"
+                    x-ref="item"
+                >drag me</div>
+                <div
+                    class="flex flex-col justify-center items-center gap-4 border-2 border-gray-400 border-dashed size-56"
+                    @drop="(event) => {event.target.appendChild(item); item = null; }"
+                    @dragover.prevent="event.target.classList.add('bg-gray-200');"
+                    @dragleave="event.target.classList.remove('bg-gray-200');"
+                >
+                    drag here
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

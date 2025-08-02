@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/alpinejs/dist/cdn.min.js"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <section
+            class="relative w-5/6 text-gray-600 body-font"
+            x-data="{ location: null }"
+            x-init="location = await (await fetch('https://api.ipbase.com/v1/json/')).json()"
+        >
+            <div class="flex flex-wrap sm:flex-nowrap mx-auto px-5 py-24 container">
+                <template x-if="location != null">
+
+                    <div
+                        class="relative flex justify-start items-end bg-gray-300 sm:mr-10 p-10 rounded-lg md:w-1/2 lg:w-2/3 overflow-hidden">
+                        <iframe
+                            width="100%"
+                            height="100%"
+                            class="absolute inset-0"
+                            frameborder="0"
+                            title="map"
+                            marginheight="0"
+                            marginwidth="0"
+                            scrolling="no"
+                            :src=`https://maps.google.com/maps?width=100%&height=600&hl=en&q=%C4%B0${location.time_zone}&ie=UTF8&t=&z=10&iwloc=B&output=embed`
+                            style="filter: grayscale(1) contrast(1.2) opacity(0.4);"
+                        ></iframe>
+                        <div class="relative flex flex-wrap bg-white shadow-md py-6 rounded">
+                            <div class="px-6 lg:w-1/2">
+                                <h2 class="font-semibold text-gray-900 text-xs tracking-widest title-font">ADDRESS</h2>
+                                <p
+                                    class="mt-1"
+                                    x-text="`${location.city } ${location.region_name}`"
+                                ></p>
+                            </div>
+                            <div class="mt-4 lg:mt-0 px-6 lg:w-1/2">
+                                <h2 class="font-semibold text-gray-900 text-xs tracking-widest title-font">IP</h2>
+                                <a
+                                    class="text-indigo-500 leading-relaxed"
+                                    x-text="location.ip"
+                                >example@email.com</a>
+                                <h2 class="mt-4 font-semibold text-gray-900 text-xs tracking-widest title-font">PHONE
+                                </h2>
+                                <p class="leading-relaxed">123-456-7890</p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+        </section>
+
+    </body>
+
+</html>

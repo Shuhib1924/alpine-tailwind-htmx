@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Responsive YouTube Gallery</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Alpine.js CDN -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.3/cdn.min.js"></script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+  <div class="px-4 py-8 min-h-screen" x-data="{
+      videos: [
+        { id: 'M7lc1UVf-VE', title: 'Video 1' },
+        { id: 'dQw4w9WgXcQ', title: 'Video 2' },
+        { id: 'ScMzIvxBSi4', title: 'Video 3' },
+        { id: '3GwjfUFyY6M', title: 'Video 4' }
+      ]
+    }">
+    <div class="mx-auto max-w-7xl">
+      <h1 class="mb-8 font-bold text-gray-900 dark:text-white text-4xl">YouTube Video Gallery</h1>
+      <div class="gap-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        <template x-for="(video, index) in videos" :key="video.id">
+          <div class="relative bg-gray-200 dark:bg-gray-800 shadow-lg rounded-xl aspect-video overflow-hidden">
+            <iframe
+              x-bind:src="`https://www.youtube.com/embed/${video.id}?autoplay=1&mute=1&modestbranding=1&rel=0&playsinline=1`"
+              frameborder="0"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+              class="absolute inset-0 w-full h-full"
+              loading="lazy"
+              :title="`YouTube video ${index+1}`"
+            ></iframe>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

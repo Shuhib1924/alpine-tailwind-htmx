@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            http-equiv="X-UA-Compatible"
+            content="IE=edge"
+        >
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>AlpineJS Modal</title>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+            [x-cloak] {
+                display: none !important;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="flex items-center justify-center min-h-screen">
+            <div
+                x-data="{tooltip:false}"
+                class="relative z-30 inline-flex"
+            >
+                <div
+                    class="px-3 py-2 text-white bg-indigo-500 rounded-md shadow cursor-pointer"
+                    @mouseover="tooltip=true"
+                    @mouseleave="tooltip=false"
+                >normal text</div>
+                <div
+                    class="relative"
+                    x-cloak
+                    x-show.transition.origin.top="tooltip"
+                >
+                    <div
+                        class="absolute top-0 z-10 w-32 p-2 -mt-1 text-sm leading-tight text-white transform -translate-x-1/2 -translate-y-full bg-orange-500 rounded-lg shadow-lg">
+                        tooltip</div>
+                    <svg
+                        class="absolute z-10 w-6 h-6 text-orange-500 transform -translate-x-12 -translate-y-3 fill-current stroke-current"
+                        width="8"
+                        height="8"
+                    >
+                        <rect
+                            x="12"
+                            y="-10"
+                            width="8"
+                            height="8"
+                            transform="rotate(45)"
+                        />
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

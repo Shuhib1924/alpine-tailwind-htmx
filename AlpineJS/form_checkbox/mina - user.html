@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/@alpinejs/persist"
+            defer
+        ></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="space-y-3 m-3"
+            x-data="{
+                all: $persist([]),
+                selected: [],
+                input: '',
+                page: 1,
+                restriction: 4,
+                paginatedItems(){
+                    const start = (this.page - 1) * this.restriction;
+                    const end = start + this.restriction;
+                    return this.all.slice(start, end);
+                }
+            }"
+        >
+            <div x-text="`all: ${all.join(',').replaceAll(',', ' - ')}`"></div>
+            <div x-text="`selected: ${selected.join(',').replaceAll(',', ' - ')}`"></div>
+            <form @submit.prevent="
+                    if(input.trim() !== ''){
+                        all.push(input);
+                        selected.push(input)
+                        input = '';
+                    } else {console.log('its empty')}
+                ">
+                <input
+                    type="text"
+                    x-model="input"
+                    class="border-2"
+                >
+                <button class="bg-green-500 p-2 text-white">add</button>
+                <button
+                    class="bg-red-500 p-2 text-white"
+                    type="button"
+                    @click="all.pop()"
+                >remove</button>
+                <button
+                    @click="selected = []"
+                    class="bg-orange-500 p-2 text-white"
+                >clear selected</button>
+            </form>
+            <ol class="list-decimal list-inside">
+                <template x-for="i in paginatedItems">
+                    <li x-id="['user']">
+                        <input
+                            type="checkbox"
+                            :id="$id('user')"
+                            @click="
+                                    selected.includes(i) ? selected.splice(selected.indexOf(i), 1)
+                                    : selected.push(i);
+                            "
+                            :checked="selected.includes(i)"
+                        >
+                        <label
+                            :class="{ 'bg-green-500': selected.includes(i) }"
+                            :for="$id('user')"
+                            x-text="i"
+                        ></label>
+                    </li>
+                </template>
+            </ol>
+            <hr>
+            <div class="space-x-4">
+                <button
+                    @click="page > 1? page--: page = 1"
+                    :disabled="page === 1"
+                    :class="{ 'opacity-20': page === 1 }"
+                    class="bg-green-500 px-4 py-2 rounded font-bold text-white"
+                >prev</button>
+                <span x-text="`page: ${page}/${Math.ceil(all.length / restriction)}`"></span>
+                <button
+                    @click="page < Math.ceil(all.length / restriction)? page++: page"
+                    :disabled="page === Math.ceil(all.length / restriction)"
+                    :class="{ 'opacity-20': page === Math.ceil(all.length / restriction) }"
+                    class="bg-green-500 px-4 py-2 rounded font-bold text-white"
+                >next</button>
+            </div>
+        </div>
+
+    </body>
+
+</html>

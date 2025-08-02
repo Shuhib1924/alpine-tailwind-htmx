@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+            [x-cloak] {
+                display: none !important
+            }
+        </style>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{state:true}"
+            class="flex flex-col justify-center items-center gap-4 h-screen"
+        >
+            <div class="bg-green-400 rounded-full w-40 h-40">
+                <img
+                    x-cloak
+                    x-show="state"
+                    x-transition:enter="duration-300 ease-out"
+                    x-transition:enter-start="opacity-0 -translate-y-96"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="duration-300 ease-in"
+                    x-transition:leave-start="opacity-100 translate-y-0"
+                    x-transition:leave-end="opacity-0 -translate-y-96"
+                    class="border-4 border-green-300 rounded-full w-40 h-40"
+                    src="https:///picsum.photos/300/150"
+                    alt=""
+                >
+            </div>
+            <button
+                @click="state = !state"
+                class="bg-green-700 p-2 rounded-xl text-white"
+            >Click</button>
+        </div>
+    </body>
+
+</html>

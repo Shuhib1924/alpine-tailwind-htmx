@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <style text="text/tailwindcss">
+            [x-cloak] {
+                display: none !important;
+            }
+
+            @layer components {
+                .label {
+                    @apply inline-block mr-2 text-xs text-gray-600 bg-cyan-100 px-5 py-1 rounded-full dark:bg-cyan-900 dark:text-gray-200;
+                }
+
+                .btn {
+                    @apply inline-block mt-4 bg-cyan-600 text-white uppercase tracking-wide text-sm rounded-lg px-8 py-2 font-bold;
+                }
+            }
+        </style>
+        <script>
+            const colors = require('tailwindcss/colors')
+            tailwind.config = {
+                darkMode: 'class', // or 'media' or 'class'
+            }
+        </script>
+        <title>Document</title>
+    </head>
+
+    <body
+        class="antialiased"
+        x-data="{'darkMode': false}"
+        x-init="
+             darkMode = JSON.parse(localStorage.getItem('darkMode'));
+             $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    >
+        <div :class="{'dark': darkMode === true}">
+            <div class="bg-white dark:bg-gray-800 min-h-screen text-gray-800 dark:text-gray-100">
+                <!-- Flex container begins -->
+                <div class="flex flex-col space-y-12 m-auto pt-8 max-w-5xl">
+                    <!-- Toggle switch begins -->
+                    <div class="flex justify-end items-center space-x-2">
+                        <span class="text-gray-800 text-sm dark:text-gray-500">Light</span>
+                        <label
+                            for="toggle"
+                            class="flex items-center bg-gray-300 dark:bg-gray-600 p-1 rounded-full w-9 h-5 duration-300 cursor-pointer ease-in-out"
+                        >
+                            <div
+                                class="bg-white shadow-md rounded-full w-4 h-4 transform dark:translate-x-3 duration-300 ease-in-out toggle-dot">
+                            </div>
+                        </label>
+                        <span class="text-gray-400 text-sm dark:text-white">Dark</span>
+                        <input
+                            id="toggle"
+                            type="checkbox"
+                            class="hidden"
+                            :value="darkMode"
+                            @change="darkMode = !darkMode"
+                        />
+                    </div>
+                    <!-- Toggle switch ends -->
+                    <!-- Post 1 begins -->
+                    <div class="flex items-center space-x-12">
+                        <div class="flex-1">
+                            <span class="label">label 1</span>
+                            <span class="label">label 2</span>
+                            <h2 class="mt-2 font-bold text-4xl">Lorem ipsum dolor sit amet consectetur</h2>
+                            <p class="mt-3">
+                                Lorem ipsum dolor sit amet consectetur adipisicing elit. Deleniti consectetur sapiente,
+                                facere quos debitis adipisci quisquam facilis id
+                                omnis necessitatibus...
+                            </p>
+                            <a
+                                href="#"
+                                class="btn"
+                            >Read More</a>
+                        </div>
+                        <div class="flex-1">
+                            <img
+                                src="https://picsum.photos/300/300"
+                                alt=""
+                                class="w-full h-64 overflow-hidden object-cover"
+                            />
+                        </div>
+                    </div>
+                    <!-- Post 1 ends -->
+                    <!-- Post 2 begins -->
+                    <div class="flex flex-row-reverse items-center space-x-12 space-x-reverse">
+                        <div class="flex-1">
+                            <span class="label">label 1</span>
+                            <span class="label">label 2</span>
+                            <h2 class="mt-2 font-bold text-4xl">Lorem ipsum dolor sit amet consectetur</h2>
+                            <p class="mt-3">
+                                Lorem ipsum dolor sit amet consectetur adipisicing elit. Deleniti consectetur sapiente,
+                                facere quos debitis adipisci quisquam facilis id
+                                omnis necessitatibus...
+                            </p>
+                            <a
+                                href="#"
+                                class="btn"
+                            >Read More</a>
+                        </div>
+                        <div class="flex-1">
+                            <img
+                                src="https://picsum.photos/301/301"
+                                alt=""
+                                class="w-full h-64 overflow-hidden object-cover"
+                            />
+                        </div>
+                    </div>
+                    <!-- Post 2 ends -->
+                </div>
+                <!-- Flex container ends -->
+            </div>
+        </div>
+    </body>
+
+</html>

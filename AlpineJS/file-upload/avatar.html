@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{
+            src: 'https://picsum.photos/500/500'
+        }"
+            class="mx-auto mt-8 border border-blue-500 rounded-t-lg size-32"
+        >
+            <form
+                action=""
+                class="flex flex-col"
+            ><img
+                    :src="src"
+                    alt=""
+                    class="rounded-t-lg w-full h-full"
+                >
+                <label class="bg-blue-500 rounded-b-lg w-full text-center text-white">
+                    <span>Change</span>
+                    <input
+                        type="file"
+                        class="hidden"
+                        @change="src = URL.createObjectURL($event.target.files[0])"
+                    >
+                </label>
+            </form>
+        </div>
+    </body>
+
+</html>

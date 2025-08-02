@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            id="box1"
+            class="relative top-10 bg-blue-100 shadow-xl mx-auto p-8 rounded-xl w-5/6"
+            x-data="{
+                items : [
+                    {id: 1, name: 'item 1'},
+                    {id: 2, name: 'item 2'},
+                    {id: 3, name: 'item 3'}
+                ],
+                draggedIndex: null,
+                isDroppedOnContainer: false
+            }"
+            @dragover.prevent="isDroppedOnContainer = true;"
+            @drop.prevent="
+                if (isDroppedOnContainer) {
+                    const selected = items[draggedIndex];
+                    items.splice(draggedIndex, 1);
+                    items.push(selected);
+                }
+                isDroppedOnContainer = false;
+                draggedIndex = null;
+            "
+        >
+            <div class="font-bold text-2xl text-blue-600">Box 1</div>
+            <div
+                class="font-bold text-2xl text-blue-600"
+                x-text="`Container: ${isDroppedOnContainer} | draggedIndex: ${draggedIndex}`"
+            >Box 1</div>
+            <ul class="space-y-5">
+                <template
+                    x-for="(item, index) in items"
+                    :key="item.id"
+                >
+                    <li
+                        class="bg-blue-500 p-3 rounded-lg text-center text-white"
+                        x-text="item.name"
+                        draggable="true"
+                        @dragstart="draggedIndex = index; isDroppedOnContainer = true;"
+                        @dragend="draggedIndex = null; isDroppedOnContainer = false;"
+                        @dragover.prevent="isDroppedOnContainer = false;"
+                        @drop.prevent.stop="
+                            if (draggedIndex !== null && draggedIndex !== index) {
+                                const selected = items[draggedIndex];
+                                items.splice(draggedIndex, 1);
+                                items.splice(index, 0, selected);
+                            }
+                            draggedIndex = null;
+                        "
+                    ></li>
+                </template>
+            </ul>
+        </div>
+    </body>
+
+</html>

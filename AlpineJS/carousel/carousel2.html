@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://unpkg.com/alpinejs"></script>
+        <script
+            defer
+            src="https://cdn.tailwindcss.com"
+        ></script>
+        <title>Slider</title>
+    </head>
+
+    <body>
+        <div class="flex justify-center items-center bg-gray-200 min-h-screen">
+            <div
+                class="bg-white shadow rounded-lg max-w-sm overflow-hidden lg"
+                x-data="{
+                    slides: [
+                    'https://picsum.photos/800/400',
+                    'https://picsum.photos/801/401',
+                    'https://picsum.photos/802/402',
+                    'https://picsum.photos/803/403',
+                    'https://picsum.photos/804/404',
+                    ],
+                    index: 0,
+                    delay: 1500,
+                    resetDelay(){
+                        this.delay = 1500
+                    },
+                    next(){
+                         if(this.index===this.slides.length - 1){
+                            this.index = 0
+                        } else{
+                            this.index += 1
+                        }
+                    },
+                    prev(){
+                         if(this.index===0){
+                            this.index===this.slides.length - 1
+                        } else{
+                            this.index -= 1
+                        }
+                    }
+            }"
+                x-init="()=>{
+                $watch('index', ()=> resetDelay())
+                setInterval(() => {
+                    delay -= 10
+                    if (delay === 0) {
+                       next()
+                    }
+                }, 10)
+            }"
+            >
+                <ul class="relative">
+                    <template x-for="(i, j) in slides">
+                        <li x-bind:class="{'absolute inset-0 opacity-0': j !== index}">
+                            <img
+                                x-bind:src="i"
+                                alt="test"
+                            >
+                        </li>
+                    </template>
+                </ul>
+                <div class="flex justify-between items-center">
+                    <button
+                        class="border-gray-100 bg-gray-50/50 p-3 border-r"
+                        type="button"
+                        @click="prev()"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-6 h-6"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m11.25 9-3 3m0 0 3 3m-3-3h7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                            />
+                        </svg>
+                    </button>
+                    <div class="flex gap-x-1.5">
+                        <template x-for="(i,j) in slides">
+                            <button
+                                class="rounded-full w-3 h-3"
+                                type="button"
+                                :class="j===index? 'bg-blue-500': 'bg-gray-300'"
+                                @click="index=j"
+                            ></button>
+                        </template>
+                    </div>
+                    <button
+                        class="border-gray-100 bg-gray-50/50 p-3 border-r"
+                        type="button"
+                        @click="next()"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-6 h-6"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m12.75 15 3-3m0 0-3-3m3 3h-7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

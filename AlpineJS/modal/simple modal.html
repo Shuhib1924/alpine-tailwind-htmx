@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Tailwind & Alpine.js Modal Template</title>
+        <meta
+            name="author"
+            content="David Grzyb"
+        >
+        <meta
+            name="description"
+            content=""
+        >
+        <script
+            src="https://cdn.tailwindcss.com"
+            rel="stylesheet"
+        ></script>
+        <script src="https://unpkg.com/alpinejs"></script>
+    </head>
+
+    <body class="container mx-auto">
+        <div class="py-10">
+            <h1 class="text-4xl font-bold text-center">Lorem Ipsum</h1>
+        </div>
+        <div class="mb-10">
+            <p class="mb-6">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc eu rutrum lorem. Nam sit amet faucibus
+                purus.
+                In tristique justo a convallis consectetur. Sed sed rutrum mi, quis tincidunt justo. Pellentesque
+                habitant;
+                morbi tristique senectus et netus et malesuada fames ac turpis egestas. Mauris lobortis semper euismod.;
+                Aenean quis rhoncus ipsum, sed posuere lacus. Fusce nulla mauris, pharetra vitae nisi sit amet,
+                convallis
+                pellentesque odio. In rhoncus elit sit amet massa euismod imperdiet. Praesent porta metus convallis sem
+                congue consectetur. Nam eget augue ex.
+            </p>
+        </div>
+
+        <div
+            x-data="{ open: true }"
+            x-show.transition.duration.500ms="open"
+            class="md:px-0 fixed inset-0 flex items-center justify-center px-4 bg-white bg-opacity-75"
+        >
+            <div
+                class="flex flex-col max-w-lg p-6 bg-white border-2 border-gray-400 rounded-lg shadow-2xl"
+                @click.away="open = false"
+            >
+                <div class="flex justify-between mb-4">
+                    <h3 class="text-2xl font-bold">Welcome! 🚀</h3>
+                    <button @click="open = false">
+                        <svg
+                            version="1.1"
+                            id="Capa_1"
+                            width="20px"
+                            height="20px"
+                            xmlns="http://www.w3.org/2000/svg"
+                            xmlns:xlink="http://www.w3.org/1999/xlink"
+                            x="0px"
+                            y="0px"
+                            viewBox="0 0 512.001 512.001"
+                            style="enable-background:new 0 0 512.001 512.001;"
+                            xml:space="preserve"
+                        >
+                            <g>
+                                <g>
+                                    <path d="M284.286,256.002L506.143,34.144c7.811-7.811,7.811-20.475,0-28.285c-7.811-7.81-20.475-7.811-28.285,0L256,227.717
+                                    L34.143,5.859c-7.811-7.811-20.475-7.811-28.285,0c-7.81,7.811-7.811,20.475,0,28.285l221.857,221.857L5.858,477.859
+                                    c-7.811,7.811-7.811,20.475,0,28.285c3.905,3.905,9.024,5.857,14.143,5.857c5.119,0,10.237-1.952,14.143-5.857L256,284.287
+                                    l221.857,221.857c3.905,3.905,9.024,5.857,14.143,5.857s10.237-1.952,14.143-5.857c7.811-7.811,7.811-20.475,0-28.285
+                                    L284.286,256.002z" />
+                                </g>
+                            </g>
+                        </svg>
+                    </button>
+                </div>
+                <div class="">
+                    <p class="mb-6 text-center">Your content goes here!</p>
+                    <img
+                        class="w-full h-64"
+                        src="https://picsum.photos/1200/700"
+                    >
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

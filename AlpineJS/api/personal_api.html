@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="fetchData()"
+            x-init="loadData"
+        >
+            <template x-if="loading">
+                <p>Loading...</p>
+            </template>
+            <template x-if="!loading && user">
+                <div>
+                    <p><strong>ID:</strong> <span x-text="user.id"></span></p>
+                    <p><strong>Email:</strong> <span x-text="user.email"></span></p>
+                    <p><strong>First Name:</strong> <span x-text="user.first_name"></span></p>
+                    <p><strong>Last Name:</strong> <span x-text="user.last_name"></span></p>
+                    <img
+                        :src="user.avatar"
+                        alt="User Avatar"
+                    >
+                </div>
+            </template>
+            <template x-if="error">
+                <p x-text="error"></p>
+            </template>
+        </div>
+    </body>
+    <script>
+        function fetchData() {
+            console.log('test')
+            return {
+                user: null,
+                loading: false,
+                error: null,
+
+                async loadData() {
+                    this.loading = true;
+                    try {
+                        let response = await fetch('https://reqres.in/api/users/1'); // Change endpoint as needed
+                        let data = await response.json();
+                        this.user = data.data;
+                    } catch (e) {
+                        this.error = 'Failed to fetch data';
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }
+        }
+    </script>
+
+</html>

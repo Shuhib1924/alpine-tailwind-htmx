@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{tlist:[], task: ''}">
+            <form @submit.prevent>
+                <input
+                    class="outline outline-1 outline-sky-500"
+                    type="text"
+                    x-model="task"
+                >
+                <button
+                    :disabled="task.trim().length === 0"
+                    :class="{'opacity-50': task.trim().length === 0 }"
+                    class="bg-green-300 p-1 text-white"
+                    @click="tlist.push({name: task, completed: false}); task=''"
+                >add</button>
+                <!-- <p x-text="task"></p> -->
+            </form>
+            <template x-for="i in tlist">
+                <div>
+                    <input
+                        type="checkbox"
+                        x-model="i.completed"
+                    >
+                    <span
+                        x-text="i.name"
+                        :class="{'line-through': i.completed}"
+                    ></span>
+                    <button @click="tlist=tlist.filter((e)=> e!==i)">X</button>
+                </div>
+            </template>
+            <button
+                @click="tlist=[]"
+                x-show="tlist.length > 0"
+            > clear all</button>
+            <div>
+                <p><span x-text="tlist.filter((i)=> i.completed).length"></span>/<span x-text="tlist.length"></span>
+                    Tasks Number</p>
+            </div>
+        </div>
+    </body>
+
+</html>

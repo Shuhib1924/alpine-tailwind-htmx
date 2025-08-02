@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="flex"
+            id="1"
+            x-data="{state:false}"
+            @keyup.escape.window="state=false"
+            @keyup.ctrl.k.window="state=true"
+        >
+            <button
+                id="11"
+                class="px-4 py-2 mx-auto mt-12 text-white bg-green-400 rounded-lg"
+                @click="state=true"
+            >click</button>
+            <div
+                x-show="state"
+                class="bg-black/40 absolute inset-0 z-10 flex"
+                id="12"
+            >
+                <div
+                    x-show="state"
+                    x-transition
+                    @click.away="state=false"
+                    class="rounded-xl relative p-5 m-auto space-y-4 bg-white shadow-2xl"
+                >
+                    <button
+                        class="top-2 right-4 absolute text-3xl text-blue-500"
+                        @click="state=false"
+                    >&cross;</button>
+                    <img
+                        class="mx-auto"
+                        src="https://picsum.photos/200"
+                        alt=""
+                    >
+                    <h1 class="text-violet-500 text-3xl font-bold uppercase">title test</h1>
+                    <p class="w-96">Lorem ipsum dolor sit amet consectetur adipisicing elit. Est eius autem id ex maxime
+                        totam.</p>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

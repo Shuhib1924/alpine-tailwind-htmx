@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <title>Multiple Checkboxes with Same Name</title>
+    </head>
+
+    <body>
+        <form
+            x-data
+            @submit.prevent="
+            const formData = new FormData($event.target);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                if (!data[key]) {
+                    data[key] = formData.getAll(key);
+                }
+            }
+            console.log(`POST request data: ${JSON.stringify(data)}`);
+        "
+            method="POST"
+        >
+            <input
+                type="checkbox"
+                name="ch[]"
+                value="1"
+            > Option 1
+            <input
+                type="checkbox"
+                name="ch[]"
+                value="2"
+            > Option 2
+            <input
+                type="checkbox"
+                name="ch[]"
+                value="3"
+            > Option 3
+            <button type="submit">Submit</button>
+        </form>
+    </body>
+
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/htmx.org"></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="space-y-12 m-auto px-4 py-12 max-w-3xl"
+            id="a"
+            x-data="{
+                images: [
+                'https://picsum.photos/401/301/',
+                'https://picsum.photos/402/302/',
+                'https://picsum.photos/403/303/',
+                'https://picsum.photos/404/304/',
+                'https://picsum.photos/405/305/',
+                ],
+                active: null,
+                prev(){
+                    let index = this.images.indexOf(this.active);
+                    if (index ===0)
+                        index = this.images.length;
+                    this.active = this.images[index-1];
+                },
+                next(){
+                    let index = this.images.indexOf(this.active);
+                    if(index===this.images.length-1)
+                        index = -1;
+                    this.active = this.images[index+1]
+                },
+                init(){
+                    this.active = this.images.length > 0 ? this.images[0] : null
+                }
+            }"
+        >
+            <div class="relative">
+                <img
+                    :src="active? active: images[0]"
+                    alt=""
+                    id="a1"
+                    class="w-full h-64 object-cover"
+                >
+                <button
+                    @click="prev"
+                    class="top-1/2 left-2 absolute text-3xl text-white -translate-y-1/2"
+                > - </button>
+                <button
+                    @click="next"
+                    class="top-1/2 right-2 absolute text-3xl text-white -translate-y-1/2"
+                > + </button>
+            </div>
+            <div
+                id="a2"
+                class="flex gap-5 m-auto w-fit"
+            >
+                <template x-for="image in images">
+                    <img
+                        :src="image"
+                        @mouseover="active = image"
+                        :class="{ 'border-4 border-green-400': active == image }"
+                        alt=""
+                        id=""
+                        class="size-20"
+                    >
+                </template>
+            </div>
+        </div>
+    </body>
+
+</html>

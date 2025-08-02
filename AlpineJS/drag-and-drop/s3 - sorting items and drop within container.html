@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            id="box1"
+            class="relative top-10 bg-blue-100 shadow-xl mx-auto p-8 rounded-xl w-5/6"
+            x-data="{
+                box1 : [
+                    {id: 1, name: 'item 1'},
+                    {id: 2, name: 'item 2'},
+                    {id: 3, name: 'item 3'},
+                ],
+                dragItemIndex: null,
+                dropItemIndex: null
+            }"
+            @dragover.prevent
+            @drop.prevent.stop="if(dragItemIndex !== null && dropItemIndex !== null) {
+                const selected = box1[dragItemIndex];
+                box1.splice(dragItemIndex, 1);
+                box1.splice(dropItemIndex, 0, selected);
+            } else if(dropItemIndex == null) {
+                const selected = box1[dragItemIndex];
+                box1.splice(dragItemIndex, 1);
+                box1.push(selected);
+            }
+                    dragItemIndex = null;"
+        >
+            <div class="font-bold text-2xl text-blue-600">Box 1</div>
+            <div x-text="`dragItemIndex: ${dragItemIndex} | dropItemIndex: ${dropItemIndex}`">
+            </div>
+            <div x-text="`box1: ${JSON.stringify(box1, null, 2)}`"></div>
+            <ul class="space-y-5">
+                <template
+                    x-for="(item, index) in box1"
+                    :key="item.id"
+                >
+                    <li
+                        class="bg-blue-500 p-3 rounded-lg text-center text-white"
+                        x-text="item.name"
+                        draggable="true"
+                        @dragstart="dragItemIndex = index"
+                        @dragenter="dropItemIndex=index"
+                        @dragleave="dropItemIndex=null"
+                        @dragend="dragItemIndex = null; dropItemIndex = null"
+                    ></li>
+                </template>
+            </ul>
+        </div>
+    </body>
+
+</html>

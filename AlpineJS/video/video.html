@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('main', () => ({
+                current: 0,
+                sections: [
+                    { id: 1, title: 'main', open: true },
+                    { id: 2, title: 'new section', open: true },
+                ],
+                videos: [
+                    { title: 'alp2', fileName: 'alp2.mp4', section: "main" },
+                    { title: 'alp3', fileName: 'alp3.mp4', section: "new section" },
+                    { title: 'alp4', fileName: 'alp4.mp4', section: "main" },
+                    { title: 'alp5', fileName: 'alp5.mp4', section: "main" },
+                    { title: 'alp6', fileName: 'alp6.mp4', section: "new section" },
+                    { title: 'alp7', fileName: 'alp7.mp4', section: "main" },
+                    { title: 'alp8', fileName: 'alp8.mp4', section: "new section" },
+                ],
+                autoplay: false,
+            }))
+        })
+    </script>
+
+    <body>
+        <div
+            x-data="main"
+            class="flex items-center justify-center w-5/6 gap-5 mx-auto mt-10"
+        >
+            <div class="space-y-5">
+                <div
+                    x-text="videos[current].title"
+                    class="text-2xl font-bold text-center"
+                ></div>
+                <video
+                    class=""
+                    :src="`./alp/${videos[current].fileName}`"
+                    controls
+                    x-init="$watch('current', () => {
+                        $refs.video.load();
+                        $refs.video.play()
+                    })"
+                    x-ref="video"
+                    @ended="autoplay && function() { if(current < videos.length -1) current ++ }"
+                ></video>
+                <div class="justify-evenly flex">
+                    <button
+                        class="bg-slate-500 px-4 py-2 text-white rounded-md"
+                        @click="if(current > 0) current --"
+                    >prev</button>
+                    <button
+                        class="bg-slate-500 px-4 py-2 text-white rounded-md"
+                        @click="if(current < videos.length -1) current++"
+                    >next</button>
+                </div>
+                <label
+                    for="autoplay"
+                    class="cursor-pointer"
+                ><input
+                        type="checkbox"
+                        id="autoplay"
+                        x-model="autoplay"
+                    ><span class="ml-2">autoplay</span></label>
+                <div x-text="autoplay"></div>
+            </div>
+            <div>
+                <div class="text-2xl italic">List</div>
+                <template x-for="section in sections">
+                    <div>
+                        <div
+                            class="hover:bg-slate-200 w-max p-1 cursor-pointer"
+                            x-text="section.title"
+                            @click="section.open = !section.open"
+                        ></div>
+                        <template x-for="item, index in videos">
+                            <template x-if="item.section == section.title && section.open">
+                                <div
+                                    class="hover:bg-slate-200 pl-5 cursor-pointer"
+                                    x-text="`${index + 1} - ${item.title}`"
+                                    :class="{ 'font-bold': index === current }"
+                                    @click="current = index"
+                                ></div>
+                            </template>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </body>
+
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        />
+        <title>Alpine.data()</title>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+
+    <body>
+        <div class="max-w-screen-sm mx-auto">
+            <div
+                class="bg-slate-500 w-80 p-4 mx-auto my-4 space-y-4"
+                x-data="timer(10)"
+            >
+                <div class="bg-slate-100 flex items-center justify-center h-40">
+                    <span x-bind="output"></span>
+                </div>
+                <div class="text-slate-500 flex gap-4">
+                    <input x-bind="input" />
+                    <button x-bind="button"></button>
+                </div>
+            </div>
+        </div>
+        <script>
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('timer', (time = 5) => ({
+                    time: 0,
+                    interval: null,
+                    init() {
+                        this.time = time;
+                    },
+                    button: {
+                        [':class']() {
+                            return 'grow bg-slate-100 px-4 py-2';
+                        },
+                        ['x-text']() {
+                            if (this.interval) {
+                                return 'Pause';
+                            }
+                            return 'Start';
+                        },
+                        ['@click']() {
+                            if (this.interval) {
+                                clearInterval(this.interval);
+                                this.interval = null;
+                            } else {
+                                this.interval = setInterval(() => {
+                                    if (this.time > 0) {
+                                        this.time--;
+                                    } else {
+                                        clearInterval(this.interval);
+                                        this.interval = null;
+                                        this.time = time;
+                                    }
+                                }, 1000);
+                            }
+                        },
+                    },
+                    input: {
+                        type: 'number',
+                        ['x-model']: 'time',
+                        [':class']() {
+                            return this.interval ? 'hidden' : 'w-1/2 border border-slate-500 p-2';
+                        },
+                    },
+                    output: {
+                        [':class']() {
+                            return 'text-5xl font-semibold text-slate-500';
+                        },
+                        ['x-text']() {
+                            return this.time;
+                        },
+                    },
+                }));
+            });
+        </script>
+    </body>
+
+</html>

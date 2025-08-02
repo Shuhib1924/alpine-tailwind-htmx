@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="relative h-screen"
+            id="1"
+        >
+            <div
+                class="bg-black/25 absolute flex items-center justify-center w-screen h-screen"
+                id="11"
+                x-data="{open:false}"
+                x-show="open"
+                @open-modal.window="open=true"
+                @keyup.escape.window="open=false"
+                @keydown.tab.window="open=false"
+            >
+                <div
+                    @click.outside="open=false"
+                    class="rounded-xl w-1/3 p-5 bg-white"
+                    id="111"
+                >modal content</div>
+            </div>
+            <button
+                x-data
+                @click="$dispatch('open-modal')"
+                class="focus:bg-yellow-400 p-3 m-8 text-white bg-orange-500 rounded-lg"
+            >click</button>
+        </div>
+    </body>
+
+</html>

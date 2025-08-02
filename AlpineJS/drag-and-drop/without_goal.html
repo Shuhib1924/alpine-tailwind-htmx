@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/@alpinejs/persist"
+            defer
+        ></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{x:$persist(0), y:$persist(0)}"
+            x-init="$el.style.top = `${y}px`; $el.style.left = `${x}px`"
+            draggable="true"
+            @dragstart="x=$event.offsetX; y=$event.offsetY"
+            @dragend="
+                y = $event.clientY - y;
+                x = $event.clientX - x;
+                $el.style.top = `${y}px`;
+                $el.style.left = `${x}px`;
+            "
+            class="absolute bg-red-400 cursor-move size-32"
+        ></div>
+    </body>
+
+</html>

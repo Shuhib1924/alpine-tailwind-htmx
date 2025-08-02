@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            x-data="{item: null}"
+            class="place-items-center gap-12 grid grid-cols-2 my-12"
+        >
+            <div
+                @dragover.prevent="$el.classList.add('bg-blue-100')"
+                @dragleave="$el.classList.remove('bg-blue-100')"
+                @drop="item ? $el.appendChild(item) : null; item=null; $refs.i1.classList.remove('bg-red-500'); $el.classList.remove('bg-blue-100'); $refs.i1.classList.add('bg-blue-500')"
+                class="place-content-center grid bg-blue-300 rounded-lg size-64"
+            >
+                <div
+                    x-ref="i1"
+                    draggable="true"
+                    @dragstart="item=$el"
+                    class="bg-blue-500 rounded-lg size-32"
+                ></div>
+            </div>
+            <div
+                @dragover.prevent="$el.classList.add('bg-red-100')"
+                @dragleave="$el.classList.remove('bg-red-100')"
+                @drop="item ? ($el.appendChild(item), $el.classList.add('bg-red-300'), item=null) : null; $refs.i1.classList.add('bg-red-500'); $el.classList.remove('bg-red-100');"
+                class="place-content-center grid bg-red-300 rounded-lg size-64"
+            ></div>
+            <div
+                x-ref="d3"
+                class="place-content-center grid bg-green-300 rounded-lg size-64"
+            >teleport it here
+            </div>
+            <div
+                @dragover.prevent="$refs.d3.classList.add('bg-green-100'); $el.classList.add('bg-yellow-100')"
+                @dragleave="$refs.d3.classList.remove('bg-green-100'); $el.classList.remove('bg-yellow-100')"
+                @drop="item ? ($refs.d3.appendChild(item), item=null) : null; $refs.d3.classList.remove('bg-green-100'); $el.classList.remove('bg-yellow-100'); $refs.i1.classList.add('bg-green-500')"
+                class="place-content-center grid bg-yellow-300 rounded-lg size-64"
+            >
+                <--
+                    look
+                    here</div
+                >
+            </div>
+    </body>
+
+</html>

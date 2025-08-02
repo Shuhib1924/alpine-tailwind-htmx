@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{
+            all: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'],
+            selected: [],
+            page: 1,
+            restriction: 6,
+            min: 0,
+            max: 0,
+            paginatedItems (){
+                const start = (this.page - 1) * this.restriction;
+                const end = start + this.restriction;
+                return this.all.slice(start, end);
+            }
+        }">
+            <br>
+            <input
+                class="border-2"
+                type="number"
+                x-model.number="min"
+            ><input
+                class="border-2"
+                type="number"
+                x-model.number="max"
+            >
+            <div x-text="`all: ${all.join(',').replaceAll(',', ' - ')}`"></div>
+            <div x-text="`selected: ${selected}`"></div>
+            <br>
+            <ol class="m-2 list-decimal list-inside">
+                <template x-for="i in paginatedItems">
+                    <li x-id="['i']">
+                        <input
+                            type="checkbox"
+                            :id="`i-${i}`"
+                            x-model="selected"
+                            name="selection"
+                            :value="i"
+                            :checked="selected.includes(i)"
+                            @click="
+                                    if(selected.includes(i)){
+                                        selected = selected.filter(x => x != i)
+                                    }else if(selected.length == max){
+                                        if(max == 0){
+                                            selected= [];
+                                        } else{
+                                            selected[max-1] = i;
+                                        }
+                                    } else{
+                                        selected.push(i);
+                                    }
+                            "
+                        >
+                        <label
+                            :for="`i-${i}`"
+                            :class="{ 'bg-green-500': selected.includes(i) }"
+                            x-text="`Name: ${i} - index: ${$el.getAttribute('for')}`"
+                        ></label>
+                    </li>
+                </template>
+            </ol>
+            <br>
+            <div class="space-x-5">
+                <button
+                    @click="page > 1? page--: page = 1"
+                    :disabled="page === 1"
+                    :class="{ 'opacity-20': page === 1 }"
+                    class="bg-green-500 px-4 py-2 rounded font-bold text-white"
+                >prev</button>
+                <span x-text="`page: ${page}/${Math.ceil(all.length / restriction)}`"></span>
+                <button
+                    @click="page < Math.ceil(all.length / restriction)? page++: page"
+                    :disabled="page === Math.ceil(all.length / restriction)"
+                    :class="{ 'opacity-20': page === Math.ceil(all.length / restriction) }"
+                    class="bg-green-500 px-4 py-2 rounded font-bold text-white"
+                >next</button>
+            </div>
+        </div>
+    </body>
+
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <title>Document</title>
+    </head>
+    <script>
+        function data() {
+            return {
+                current: 0,
+                videos: [
+                    { title: 'alp2', filename: 'alp2.mp4', section: "main" },
+                    { title: 'alp3', filename: 'alp3.mp4', section: "new section" },
+                    { title: 'alp4', filename: 'alp4.mp4', section: "main" },
+                    { title: 'alp5', filename: 'alp5.mp4', section: "main" },
+                    { title: 'alp6', filename: 'alp6.mp4', section: "new section" },
+                    { title: 'alp7', filename: 'alp7.mp4', section: "main" },
+                    { title: 'alp8', filename: 'alp8.mp4', section: "new section" },
+                ],
+                getSections() {
+                    const sections = [...new Set(this.videos.map(video => video.section))]
+                    return sections
+                }
+            }
+        }
+    </script>
+
+    <body>
+        <div
+            x-data="data()"
+            style="display: flex;"
+        >
+            <div>
+                <div x-text="videos[current].title"></div>
+                <video
+                    :src="`./alp/${videos[current].filename}`"
+                    controls
+                    muted
+                ></video>
+                <div>
+                    <button @click="if(current > 0) current --">prev</button>
+                    <span x-text="`${current +1}/${videos.length}`"></span>
+                    <button @click="if(current < videos.length -1) current++">next</button>
+                </div>
+            </div>
+            <div>
+                <template x-for="section in getSections()">
+                    <div x-data="{show: true}">
+                        <div
+                            x-text="section"
+                            @click="show = !show"
+                        ></div>
+                        <template x-for="video, index in videos">
+                            <template x-if="video.section === section">
+                                <button
+                                    x-show="show"
+                                    style="margin-left: 12px;"
+                                    @click="current = videos.indexOf(video)"
+                                    x-text="`${index+1}. ${video.title}`"
+                                ></button>
+                            </template>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </body>
+
+</html>

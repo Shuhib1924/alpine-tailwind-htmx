@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{
+            items: [],
+            newItem: '',
+            page: 1,
+            restriction: 4,
+            selectedItems: [],
+            paginatedItems (){
+                const start = (this.page - 1) * this.restriction;
+                const end = start + this.restriction;
+                return this.items.slice(start, end);
+            }
+        }">
+            <form @submit.prevent="if (newItem !== '') {
+                        items.push({name: newItem, id: Date.now()});
+                        newItem = '';
+                    }">
+                <input
+                    type="text"
+                    x-model="newItem"
+                >
+                <button type="submit">add</button>
+            </form>
+            <ol>
+                <template
+                    x-for="item in paginatedItems"
+                    :key="item.id"
+                >
+                    <li x-id="['i']">
+                        <input
+                            type="checkbox"
+                            :id="item.id"
+                            x-model="selectedItems"
+                            name="selection"
+                            :value="item.name"
+                            :checked="selectedItems.includes(item.id)"
+                        ><label
+                            :for="item.id"
+                            x-text="item.name"
+                        ></label>
+                    </li>
+                </template>
+            </ol>
+            <div x-show="Math.ceil(items.length / restriction) > 1">
+                <button
+                    @click="page > 1? page--: page = 1"
+                    :disabled="page === 1"
+                >preview</button>
+                <span x-text="`${page} of ${Math.ceil(items.length / restriction)}`"></span>
+                <button
+                    @click="page < Math.ceil(items.length / restriction)? page++: page"
+                    :disabled="page === Math.ceil(items.length / restriction)"
+                >next</button>
+            </div>
+            <div>
+                <template x-for="i in Math.ceil(items.length / restriction)">
+                    <button
+                        x-text="i"
+                        @click="page = i"
+                        :disabled="i === page"
+                    ></button>
+                </template>
+            </div>
+            <div x-text="`selected: ${selectedItems}`"></div>
+        </div>
+    </body>
+
+</html>

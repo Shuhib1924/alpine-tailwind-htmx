@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <style type="text/tailwindcss">input, button { @apply p-1 border-2 }</style>
+        <div
+            id="a"
+            x-data="{
+                task: '',
+                todos: [],
+                err: false
+            }"
+            class="space-y-3 p-5"
+        >
+            <input
+                id="a1"
+                type="text"
+                x-model="task"
+                @keyup.enter="task.trim().length === 0 ? err=true : todos.push({task: task, completed: false}); task=''"
+            >
+            <button
+                id="a2"
+                @click="console.log(task); todos.push({task: task, completed: false}); task=''"
+                :class="{'opacity-50': task.trim().length === 0 }"
+                :disabled="task.trim().length === 0"
+            >add</button>
+            <button
+                @click="todos=[]"
+                x-show="todos.length > 0"
+            >remove all</button>
+            <template x-for="i,j in todos">
+                <div>
+                    <input
+                        type="checkbox"
+                        name=""
+                        x-model="i.completed"
+                        id=""
+                    >
+                    <span
+                        id="a3"
+                        :class="{'line-through': i.completed}"
+                        x-text="i.task"
+                    ></span>
+                    <button @click="todos.splice(j, 1)">X</button>
+                </div>
+            </template>
+            <hr>
+            <p x-text="`completed: ${todos.filter((i)=> i.completed).length}/${todos.length} `"></p>
+            <div
+                class="top-0 right-0 absolute p-4"
+                x-show="err"
+                x-init="setInterval(() => err = false, 2000)"
+            >Empty input</div>
+        </div>
+    </body>
+
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="flex h-screen">
+            <div
+                x-data="{ showVideo: true, videoPreloaded: false }"
+                class="flex justify-center items-center m-auto w-120 h-fit hover:scale-110 transition-all"
+                x-init="window.addEventListener('load', ()=>{setTimeout(() => { videoPreloaded = true; }, 0); })"
+                @mouseenter="showVideo = true"
+                @mouseleave="showVideo = false"
+            >
+                <img
+                    src="https://img.youtube.com/vi/rCP983diVSc/hqdefault.jpg"
+                    x-show="!showVideo"
+                    class="relative rounded-2xl w-full aspect-video"
+                    alt=""
+                >
+                <div
+                    x-show="showVideo"
+                    class="grid border-4 border-green-400 rounded-2xl aspect-square"
+                >
+                    <!-- src="https://www.youtube.com/embed/04q45fXf1Pc?autoplay=1&mute=1&loop=1&color=white&controls=0&modestbranding=1&playsinline=1&rel=0&enablejsapi=1&playlist=04q45fXf1Pc" -->
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/rCP983diVSc?showinfo=0&autoplay=1&mute=1&playlist=rCP983diVSc&loop=1&start=40&end=43&color=white&controls=0&modestbranding=0&playsinline=0&rel=0&enablejsapi=1"
+                        frameborder="0"
+                        class="opacity-50 -mt-[12.5%] w-full h-[125%] pointer-events-none"
+                        allowfullscreen
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    ></iframe>
+                </div>
+                <template x-if="videoPreloaded">
+                </template>
+            </div>
+        </div>
+    </body>
+
+</html>

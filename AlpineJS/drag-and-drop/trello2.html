@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamic Trello Board</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-gradient-to-br from-slate-100 to-slate-200 min-h-screen" x-data="board()" x-init="init()">
+
+<div class="mx-auto px-4 py-8 container">
+  <div class="flex items-center mb-8">
+    <h1 class="mr-4 font-bold text-slate-800 text-3xl">Dynamic Trello Board</h1>
+    <button @click="showAddColumn = true"
+            class="flex items-center bg-blue-500 hover:bg-blue-600 ml-auto px-4 py-2 rounded-lg text-white">
+      <svg class="mr-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Add Status
+    </button>
+  </div>
+
+  <!-- Add Column Dialog -->
+  <div x-show="showAddColumn" class="z-20 fixed inset-0 flex justify-center items-center bg-black/40">
+    <div class="bg-white shadow-lg p-6 rounded-lg w-full max-w-xs">
+      <form @submit.prevent="addColumn">
+        <h2 class="mb-4 font-semibold text-lg">Add New Status</h2>
+        <input type="text" class="mb-4 p-2 border rounded w-full" x-model="newColumnName" placeholder="Status name" required>
+        <div class="flex gap-3">
+          <button type="submit" class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded text-white">Add</button>
+          <button type="button" @click="showAddColumn = false; newColumnName='';"
+                  class="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="flex flex-row gap-6 pb-8 overflow-x-auto">
+    <template x-for="(col, i) in columns" :key="col.id">
+      <div class="flex-shrink-0 bg-white shadow-lg p-4 border rounded-xl w-80"
+           @dragover.prevent
+           @dragenter.prevent="dragOverColumn = col.slug"
+           @dragleave.prevent="dragOverColumn = null"
+           @drop.prevent="dropCard(col.slug)"
+           :class="{'ring-4 ring-blue-200': dragOverColumn === col.slug}">
+          <div class="flex items-center mb-4">
+            <h2 class="flex-1 font-semibold text-lg" x-text="col.name"></h2>
+            <button @click="deleteColumn(col.id)" x-show="columns.length>1" class="ml-2 text-red-400 hover:text-red-600">
+              <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 8.586l4.95-4.95a1 1 0 011.415 1.415l-4.95 4.95 4.95 4.95a1 1 0 01-1.415 1.415l-4.95-4.95-4.95 4.95A1 1 0 013.636 15.485l4.95-4.95-4.95-4.95A1 1 0 015.05 3.636l4.95 4.95z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+          </div>
+          <!-- Add card form -->
+          <div x-show="showAddCard === col.slug" x-transition>
+            <form @submit.prevent="addCard(col.slug)">
+              <input class="mb-2 p-2 border rounded w-full" placeholder="Card title" x-model="newCardTitle" required>
+              <textarea class="mb-2 p-2 border rounded w-full" x-model="newCardDesc" placeholder="Description"></textarea>
+              <div class="flex gap-2">
+                <button type="submit" class="bg-green-500 px-2 py-1 rounded text-white">Add</button>
+                <button type="button" @click="showAddCard = null; newCardTitle=''; newCardDesc='';"
+                        class="bg-slate-100 px-2 py-1 rounded">Cancel</button>
+              </div>
+            </form>
+          </div>
+          <button x-show="showAddCard !== col.slug" @click="showAddCard = col.slug"
+                  class="bg-slate-200 hover:bg-slate-300 mb-3 p-1 rounded w-full">+ Add card</button>
+          <!-- Cards -->
+          <template x-for="card in cards.filter(c=>c.column===col.slug)" :key="card.id">
+            <div class="flex flex-col bg-slate-50 shadow mb-2 p-3 border-l-4 rounded-lg cursor-move"
+                 draggable="true"
+                 @dragstart="draggedCard = card"
+                 @dragend="draggedCard = null"
+                 :class="{'opacity-50': draggedCard && draggedCard.id===card.id}">
+              <div class="flex justify-between">
+                <div>
+                  <div class="font-medium" x-text="card.title"></div>
+                  <div class="text-slate-500 text-xs" x-text="card.description"></div>
+                </div>
+                <button @click="deleteCard(card.id)" class="self-start ml-2 text-red-400 hover:text-red-600">
+                  <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 8.586l4.95-4.95a1 1 0 011.415 1.415l-4.95 4.95 4.95 4.95a1 1 0 01-1.415 1.415l-4.95-4.95-4.95 4.95A1 1 0 013.636 15.485l4.95-4.95-4.95-4.95A1 1 0 015.05 3.636l4.95 4.95z" clip-rule="evenodd"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </template>
+      </div>
+    </template>
+  </div>
+</div>
+
+<script>
+function board() {
+  return {
+    columns: [
+      {id: 1, name: 'To Do', slug: 'todo'},
+      {id: 2, name: 'In Progress', slug: 'inprogress'},
+      {id: 3, name: 'Done', slug: 'done'}
+    ],
+    cards: [
+      {id: 11, title:'Demo Card', description:'You can drag me!', column:'todo'}
+    ],
+    showAddCard: null,
+    showAddColumn: false,
+    newColumnName: '',
+    newCardTitle: '',
+    newCardDesc: '',
+    draggedCard: null,
+    dragOverColumn: null,
+    // Helper to generate slugs
+    slugify(val) {return val.toLowerCase().replace(/[^a-z0-9]/g,'-');},
+    addColumn() {
+      const name = this.newColumnName.trim();
+      if(!name) return;
+      const slug = this.slugify(name) + (Math.random().toString(16).slice(-3));
+      this.columns.push({id:Date.now() + Math.random(), name, slug});
+      this.showAddColumn = false; this.newColumnName = '';
+    },
+    deleteColumn(id) {
+      if(this.columns.length <= 1) return;
+      if(!confirm('Delete this column and move its cards?')) return;
+      const col = this.columns.find(c=>c.id===id);
+      const toSlug = this.columns.find(c=>c.id!==id).slug;
+      this.cards.forEach(card=>{if(card.column===col.slug) card.column=toSlug;});
+      this.columns = this.columns.filter(c=>c.id!==id);
+    },
+    addCard(slug) {
+      if(!this.newCardTitle.trim()) return;
+      this.cards.push({
+        id: Date.now()+Math.random(),
+        title: this.newCardTitle,
+        description: this.newCardDesc,
+        column: slug
+      });
+      this.newCardTitle = ''; this.newCardDesc = ''; this.showAddCard = null;
+    },
+    deleteCard(id) { this.cards = this.cards.filter(card=>card.id!==id); },
+    dropCard(targetSlug) {
+      if(this.draggedCard && this.draggedCard.column!==targetSlug) {
+        this.cards.find(c=>c.id===this.draggedCard.id).column = targetSlug;
+      }
+      this.draggedCard = null; this.dragOverColumn = null;
+    },
+    init() { /* No-op for now */ }
+  }
+}
+</script>
+
+</body>
+</html>

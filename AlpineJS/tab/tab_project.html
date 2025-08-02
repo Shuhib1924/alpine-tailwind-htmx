@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="./script.js"></script>
+    <link rel="stylesheet" href="./style.css">
+    <!-- <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script> -->
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+    <title>Document</title>
+</head>
+
+<body>
+    <div class="container mx-auto">
+        <div class="flex items-center justify-center my-12">
+            <div x-data="{active:'description'}">
+                <ul class="flex text-sm font-medium text-center border-b text-grey-500 border-grey-200">
+                    <li class="mr-2"><a href="#"
+                            :class="active=='description'? 'text-white bg-red-500': 'hover:bg-gray-200'"
+                            @click="active = 'description'" class="inline-block p-4 rouned-t-lg">Description</a></li>
+                    <li class="mr-2"><a href="#"
+                            :class="active=='technical'? 'text-white bg-blue-500': 'hover:bg-gray-200'"
+                            @click="active='technical'" class="inline-block p-4 rouned-t-lg">Technical</a>
+                    </li>
+                    <li class="mr-2"><a href="#"
+                            :class="active=='reviews'? 'text-white bg-green-500': 'hover:bg-gray-200'"
+                            @click="active='reviews'" class="inline-block p-4 rouned-t-lg">Reviews</a></li>
+                </ul>
+                <div x-show="active=='description'" style="display:none;">
+                    <div class="py-8">
+                        <h1 class="mb-4 text-xl font-medium">Description</h1>
+                        <p class="mb-2">Lorem ipsum dolor sit amet consectetur adipisicing elit. Asperiores, laborum
+                            exercitationem placeat quam dolorum modi quisquam? Laboriosam, iste! Sapiente eveniet
+                            nesciunt officiis animi et pariatur fugit illo quidem magnam laboriosam!</p>
+                    </div>
+                </div>
+                <div x-show="active=='technical'" style="display:none;">
+                    <div class="py-8">
+                        <h1 class="mb-4 text-xl font-medium">Technical</h1>
+                        <p class="mb-2">Lorem ipsum dolor sit amet consectetur adipisicing elit. Perspiciatis,
+                            inventore, provident laborum quaerat facilis, aut rerum tenetur deleniti asperiores iure
+                            autem! Ipsa eveniet quam asperiores ad quis cupiditate maiores dolores autem. Deserunt vel
+                            ipsam neque deleniti at reprehenderit molestiae itaque!</p>
+                    </div>
+                </div>
+                <div x-show="active=='reviews'" style="display:none;">
+                    <div class="py-8">
+                        <h1 class="mb-4 text-xl font-medium">Reviews</h1>
+                        <p class="mb-2">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Quos nulla commodi
+                            atque dolore facilis ipsum dolorem molestiae autem provident porro?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://unpkg.com/alpinejs" defer></script>
+        <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+        <title>Document</title>
+    </head>
+    <body>
+        <div class="relative h-90" x-data="{active: 1}">
+            <template x-for="i in 5">
+                <img :src="`https://picsum.photos/80${i}`"
+                     x-show="active === i"
+                     @click="(active === 5) ? active = 1 : active++"
+                     x-transition:enter="transition ease-out duration-500"
+                     x-transition:enter-start="opacity-0 transform "
+                     x-transition:enter-end="opacity-100 transform"
+                     x-transition:leave="transition ease-in duration-500"
+                     x-transition:leave-start="opacity-100 transform"
+                     x-transition:leave-end="opacity-0 transform "
+                     class="absolute w-full h-full object-cover">
+            </template>
+        </div>
+    </body>
+</html>

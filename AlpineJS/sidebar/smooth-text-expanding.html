@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="flex flex-col h-screen"
+            x-data="{state:true}"
+        >
+            <div
+                class="flex"
+                x-data="{open:true}"
+            >
+                <div
+                    class="bg-gray-300 h-screen transition-all duration-300 overflow-y-auto"
+                    :class="open? 'w-1/2' : 'w-0'"
+                >
+                    <div class="flex flex-col justify-center p-4 w-full h-auto">
+                        <button @click="open=!open">x</button>
+                        <h3 class="m-3">Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nobis dignissimos
+                            exercitationem iste animi ea suscipit quae, dolore esse deserunt saepe?Lorem ipsum dolor,
+                            sit
+                            amet consectetur adipisicing elit. Laborum, reprehenderit? Dignissimos consectetur quod
+                            asperiores nihil numquam harum doloribus, nostrum laboriosam sed natus ea officia, iste
+                            tenetur
+                            eligendi labore. Earum ex quae natus ratione, excepturi laboriosam rerum nihil eaque, minima
+                            expedita aperiam suscipit. Necessitatibus adipisci quis vero ad numquam repudiandae amet!
+                        </h3>
+                    </div>
+                </div>
+                <div class="bg-red-300 w-full h-screen transition-all duration-300 overflow-y-auto">
+                    <div class="flex flex-col justify-start items-center p-4 w-full h-auto">
+                        <button @click="open=!open">x</button>
+                        <h3 class="m-3">Lorem ipsum dolor sit, amet consectetur adipisicing elit. Commodi sequi iure,
+                            dicta
+                            nihil architecto reiciendis in natus est maxime facilis facere sit ipsa quod veniam atque,
+                            odit
+                            odio, aperiam tempora nesciunt accusamus suscipit tenetur. Accusantium, quos? Nam
+                            praesentium
+                            quam voluptate architecto, pariatur repellendus ab exercitationem optio deleniti animi odit
+                            quas
+                            mollitia. Architecto deleniti voluptatibus dolor? Dolore tempore expedita excepturi magni
+                            consequatur quos vitae recusandae, vero quidem, ipsa voluptatibus voluptatem veritatis
+                            adipisci
+                            ad. Sed reprehenderit qui officia ullam officiis doloribus eaque vero molestias eveniet quia
+                            optio veritatis itaque distinctio quos error, odit alias sequi blanditiis quae. A, commodi.
+                            Optio obcaecati suscipit alias, magnam aut velit officia placeat! Neque, amet ratione
+                            molestiae
+                            maiores aliquid aperiam rem alias incidunt debitis et cum illo quidem facilis, voluptate
+                            laudantium fuga in eveniet ullam consequatur perspiciatis quis, quaerat nisi possimus. Fugit
+                            possimus architecto nesciunt nobis hic similique, odio nulla neque maxime, non unde laborum
+                            deleniti iste quibusdam iure, deserunt sed quisquam consectetur voluptatibus ut praesentium
+                            quaerat obcaecati enim ipsum. Iusto quisquam assumenda quam! Autem explicabo omnis maxime
+                            delectus excepturi laboriosam quod magnam at praesentium et tempora accusamus optio deserunt
+                            modi minus, amet possimus quia expedita totam facilis labore, cumque magni aut esse?
+                            Voluptates
+                            alias expedita sint adipisci nulla mollitia qui quia aspernatur, quos consequatur ut impedit
+                            ipsum molestiae ullam possimus aliquam nisi debitis delectus laboriosam nesciunt
+                            necessitatibus
+                            laudantium ipsa velit. Expedita enim nobis est similique, id at! Laudantium veritatis rem
+                            ipsam
+                            ducimus repellat eligendi dolores et? Sint quae doloremque vero quis fuga voluptate eveniet
+                            possimus repellat! Quaerat necessitatibus voluptatum sint officiis odit sequi alias,
+                            veritatis
+                            nisi consequatur, quasi ipsam totam libero maxime aperiam eveniet, exercitationem blanditiis
+                            et
+                            doloremque! Error, esse reiciendis? Unde iure praesentium natus dolores velit ullam ut sit
+                            nihil
+                            sunt incidunt deleniti enim harum corporis tempore voluptatum voluptates explicabo illum,
+                            excepturi beatae assumenda blanditiis.</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+
+</html>

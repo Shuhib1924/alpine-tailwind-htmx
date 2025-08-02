@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/htmx.org"></script>
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="my-10"
+            x-data="{
+            images: [
+            'https://picsum.photos/1000/500',
+            'https://picsum.photos/1000/501',
+            'https://picsum.photos/1001/500',
+            'https://picsum.photos/1001/501',
+            ],
+            activeImage: null,
+            prev(){
+                let index = this.images.indexOf(this.activeImage);
+                if (index ===0)
+                    index = this.images.length;
+                this.activeImage = this.images[index-1];
+            },
+            next(){
+                let index = this.images.indexOf(this.activeImage);
+                if(index===this.images.length-1)
+                index = -1;
+                this.activeImage = this.images[index +1];
+            },
+            init(){
+                this.activeImage = this.images.length > 0 ? this.images[0] : null
+            }
+        }"
+        >
+            <div class="relative">
+                <template x-for="image in images">
+                    <div
+                        x-show="activeImage===image"
+                        x-transition:enter="transition ease-out duration-1000"
+                        x-transition:enter-start="translate-x-full opacity-0"
+                        x-transition:enter-end="translate-x-0 opacity-100"
+                        class="aspect-w-3 aspect-h-2"
+                    >
+                        <img
+                            :src="image"
+                            alt=""
+                            class="object-cover"
+                        />
+                    </div>
+                </template>
+                <a
+                    @click.prevent="prev"
+                    class="top-1/2 left-0 absolute text-white -translate-y-1/2 cursor-pointer"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-10 h-10"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M15 19l-7-7 7-7"
+                        />
+                    </svg>
+                </a>
+                <a
+                    @click.prevent="next"
+                    class="top-1/2 right-0 absolute text-white -translate-y-1/2 cursor-pointer"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-10 h-10"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M9 5l7 7-7 7"
+                        />
+                    </svg>
+                </a>
+            </div>
+            <div class="flex">
+                <template x-for="image in images">
+                    <a
+                        @click="activeImage=image"
+                        class="flex justify-center items-center border-gray-300 hover:border-purple-500 border w-20 cursor-pointer"
+                        :class="{'border-pruple-600': activeImage===image"
+                    >
+                        <img
+                            :src="image"
+                            alt=""
+                            class="object-cover"
+                        />
+                    </a>
+                </template>
+            </div>
+        </div>
+    </body>
+
+
+</html>

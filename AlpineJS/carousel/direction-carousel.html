@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    >
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      src="https://unpkg.com/alpinejs"
+      defer
+    ></script>
+    <title>Document</title>
+  </head>
+
+  <body>
+    <!-- <div
+      id="a"
+      class="flex h-screen"
+      x-data="{
+        state: 0,
+        list: [
+          'https://picsum.photos/300/300',
+          'https://picsum.photos/300/301',
+          'https://picsum.photos/300/302',
+          'https://picsum.photos/300/303',
+          'https://picsum.photos/300/304',
+          'https://picsum.photos/300/305',
+          'https://picsum.photos/300/306',
+        ],
+      }"
+      x-init="()=>{setInterval(()=>state===(list.length-1) ? state=0 : state++, 2000)}"
+    >
+      <div class="relative flex justify-center items-center bg-blue-200 m-auto rounded-xl overflow-hidden">
+        <template x-for="i,j in list">
+          <img
+            :src="i"
+            x-show="state==j"
+            alt=""
+            class="w-96 h-64"
+          >
+        </template>
+        <div
+          class="left-2 absolute bg-white p-2 rounded-full cursor-pointer"
+          @click="state===0? state=list.length-1 : state--"
+        >
+          &larr; </div>
+        <div
+          class="right-2 absolute bg-white p-2 rounded-full cursor-pointer"
+          @click="state===list.length-1? state=0 : state++"
+        >
+          &rarr; </div>
+        <div class="bottom-2 absolute flex space-x-2">
+          <template x-for="i,j in list">
+            <div
+              class="border-2 border-white rounded-full cursor-pointer size-3"
+              :class="{'bg-white': state==j}"
+              @click="state=j"
+            ></div>
+          </template>
+        </div>
+      </div>
+    </div> -->
+    <div class="flex justify-center items-center h-screen">
+      <div
+        class="bg-blue-100 shadow rounded-xl overflow-hidden"
+        x-data="{
+          index: 0,
+          photos: [
+            'https://picsum.photos/600/300',
+            'https://picsum.photos/600/301',
+            'https://picsum.photos/600/302',
+            'https://picsum.photos/600/303',
+            'https://picsum.photos/600/304',
+            'https://picsum.photos/600/305',
+            'https://picsum.photos/600/306',
+          ],
+          next(){
+            if(this.index==this.photos.length - 1){
+              this.index = 0
+            } else{
+              this.index += 1
+            }
+          },
+          prev(){
+            if(this.index==0){
+              this.index=this.photos.length-1;
+            } else{
+              this.index -= 1
+            }
+          },
+          delay: 1500,
+          resetDelay(){
+            this.delay = 1500
+          },
+        }"
+        x-init="()=>{
+                $watch('index', ()=> resetDelay())
+                setInterval(() => {
+                    delay -= 10
+                    if (delay === 0) {
+                       next()
+                    }
+                }, 10)
+            }"
+      >
+        <!-- x-init="()=>{setInterval(()=>index===(photos.length-1) ? index=0 : index++, delay)}" -->
+        <ul class="relative">
+          <template x-for="(i, j) in photos">
+            <li :class="{'absolute inset-0 opacity-0': j !== index}"><img
+                :src="i"
+                alt=""
+              ></li>
+          </template>
+        </ul>
+        <div class="flex justify-between items-center bg-slate-500 p-3 text-white">
+          <button @click="prev()">&larr;</button>
+          <div class="flex gap-2">
+            <template x-for="i,j in photos">
+              <button
+                class="border-2 border-white rounded-full size-4"
+                :class="{'bg-white': index==j}"
+                @click="index=j"
+              ></button>
+            </template>
+          </div>
+          <button @click="next()">&rarr;</button>
+        </div>
+      </div>
+    </div>
+  </body>
+
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            id="box1"
+            class="relative top-10 bg-blue-100 shadow-xl mx-auto p-8 rounded-xl w-5/6"
+            x-data="{
+                box1 : [
+                    {id: 1, name: 'item 1'},
+                    {id: 2, name: 'item 2'},
+                    {id: 3, name: 'item 3'},
+                ],
+                dragIndex: null
+            }"
+            @dragover.prevent
+            @drop.prevent.stop="const selected = box1[dragIndex];
+                                box1.splice(dragIndex, 1);
+                                box1.push(selected);
+                                dragIndex = null;"
+        >
+            <div class="font-bold text-2xl text-blue-600">Box 1</div>
+            <div x-text="`dragIndex: ${dragIndex} | box1: ${JSON.stringify(box1, null, 2)}`"></div>
+            <ul class="space-y-5">
+                <template
+                    x-for="(item, index) in box1"
+                    :key="item.id"
+                >
+                    <li
+                        class="bg-blue-500 p-3 rounded-lg text-center text-white"
+                        x-text="item.name"
+                        draggable="true"
+                        @dragstart="dragIndex = index"
+                        @dragover.prevent
+                        @dragend="dragIndex = null"
+                        @drop.prevent.stop="const selected = box1[dragIndex];
+                                            box1.splice(dragIndex, 1);
+                                            box1.splice(index, 0, selected);
+                                            dragIndex=null"
+                    ></li>
+                </template>
+            </ul>
+        </div>
+    </body>
+
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div x-data="{ count: 0, id: 1,  list: [] }">
+            <div>
+                <button @click="id--">-</button>
+                <span x-text="`id: ${id}`"></span>
+                <button @click="id++">+</button>
+            </div>
+            <div>
+                <button @click="count--; list.map(e=> {if (e.id==id) e.number = count } )">minus</button>
+                <span x-text="`number: ${count}`"></span>
+                <button @click="count++; list.map(e=> {if (e.id==id) e.number = count } )">plus</button>
+            </div>
+            <button @click="list.some(e=>e.id==id) ? list.splice(list.map(e=>e.id).indexOf(id), 1) : list.push({'number': count, 'id': id})">toggle</button>
+            <div x-text="JSON.stringify(list)"></div>
+        </div>
+    </body>
+
+</html>

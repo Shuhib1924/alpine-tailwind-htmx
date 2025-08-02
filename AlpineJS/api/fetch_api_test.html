@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Alpine.js API Fetch Example</title>
+</head>
+<body class="bg-gray-100 py-8 min-h-screen">
+    <div class="mx-auto px-4 container">
+        <div class="bg-white shadow-lg mx-auto p-6 rounded-lg max-w-4xl">
+            <h1 class="mb-8 font-bold text-gray-800 text-3xl text-center">Alpine.js API Data Fetching</h1>
+
+            <div x-data="{
+                // Data variables
+                post: null,
+                user: null,
+                comment: null,
+                loading: false,
+                error: null,
+
+                // Generic fetch function with proper error handling
+                async fetchData(url, targetVar, property = null) {
+                    this.loading = true;
+                    this.error = null;
+
+                    try {
+                        const response = await fetch(url, {
+                            method: 'GET',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const data = await response.json();
+
+                        // If a specific property is requested, extract it; otherwise use the whole object
+                        this[targetVar] = property ? data[property] : data;
+
+                    } catch (err) {
+                        this.error = `Failed to fetch data: ${err.message}`;
+                        this[targetVar] = null;
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                // Specific fetch functions for different endpoints
+                async fetchPost() {
+                    await this.fetchData('https://jsonplaceholder.typicode.com/posts/1', 'post');
+                },
+
+                async fetchUser() {
+                    await this.fetchData('https://jsonplaceholder.typicode.com/users/1', 'user');
+                },
+
+                async fetchComment() {
+                    await this.fetchData('https://jsonplaceholder.typicode.com/comments/1', 'comment');
+                },
+
+                // Clear all data
+                clearData() {
+                    this.post = null;
+                    this.user = null;
+                    this.comment = null;
+                    this.error = null;
+                }
+            }" class="space-y-6">
+
+                <!-- Control Buttons -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button @click="fetchPost()"
+                            :disabled="loading"
+                            class="bg-blue-500 hover:bg-blue-600 disabled:opacity-50 px-6 py-3 rounded-lg text-white transition-colors disabled:cursor-not-allowed">
+                        <span x-show="!loading">Fetch Post</span>
+                        <span x-show="loading">Loading...</span>
+                    </button>
+
+                    <button @click="fetchUser()"
+                            :disabled="loading"
+                            class="bg-green-500 hover:bg-green-600 disabled:opacity-50 px-6 py-3 rounded-lg text-white transition-colors disabled:cursor-not-allowed">
+                        <span x-show="!loading">Fetch User</span>
+                        <span x-show="loading">Loading...</span>
+                    </button>
+
+                    <button @click="fetchComment()"
+                            :disabled="loading"
+                            class="bg-purple-500 hover:bg-purple-600 disabled:opacity-50 px-6 py-3 rounded-lg text-white transition-colors disabled:cursor-not-allowed">
+                        <span x-show="!loading">Fetch Comment</span>
+                        <span x-show="loading">Loading...</span>
+                    </button>
+
+                    <button @click="clearData()"
+                            :disabled="loading"
+                            class="bg-red-500 hover:bg-red-600 disabled:opacity-50 px-6 py-3 rounded-lg text-white transition-colors disabled:cursor-not-allowed">
+                        Clear All
+                    </button>
+                </div>
+
+                <!-- Loading Indicator -->
+                <div x-show="loading" class="py-4 text-center">
+                    <div class="inline-block border-b-2 border-blue-500 rounded-full w-8 h-8 animate-spin"></div>
+                    <p class="mt-2 text-gray-600">Fetching data...</p>
+                </div>
+
+                <!-- Error Display -->
+                <div x-show="error" class="bg-red-100 px-4 py-3 border border-red-400 rounded text-red-700">
+                    <strong class="font-bold">Error:</strong>
+                    <span x-text="error"></span>
+                </div>
+
+                <!-- Data Display -->
+                <div class="gap-6 grid grid-cols-1 md:grid-cols-3">
+
+                    <!-- Post Data -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="mb-3 font-semibold text-gray-800 text-lg">Post Data</h3>
+                        <div x-show="post" class="space-y-2">
+                            <p><strong>ID:</strong> <span x-text="post?.id"></span></p>
+                            <p><strong>User ID:</strong> <span x-text="post?.userId"></span></p>
+                            <p><strong>Title:</strong> <span x-text="post?.title"></span></p>
+                            <p><strong>Body:</strong> <span x-text="post?.body"></span></p>
+                        </div>
+                        <div x-show="!post && !loading" class="text-gray-500 italic">
+                            No post data loaded
+                        </div>
+                    </div>
+
+                    <!-- User Data -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="mb-3 font-semibold text-gray-800 text-lg">User Data</h3>
+                        <div x-show="user" class="space-y-2">
+                            <p><strong>ID:</strong> <span x-text="user?.id"></span></p>
+                            <p><strong>Name:</strong> <span x-text="user?.name"></span></p>
+                            <p><strong>Username:</strong> <span x-text="user?.username"></span></p>
+                            <p><strong>Email:</strong> <span x-text="user?.email"></span></p>
+                            <p><strong>Phone:</strong> <span x-text="user?.phone"></span></p>
+                            <p><strong>Website:</strong> <span x-text="user?.website"></span></p>
+                        </div>
+                        <div x-show="!user && !loading" class="text-gray-500 italic">
+                            No user data loaded
+                        </div>
+                    </div>
+
+                    <!-- Comment Data -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="mb-3 font-semibold text-gray-800 text-lg">Comment Data</h3>
+                        <div x-show="comment" class="space-y-2">
+                            <p><strong>ID:</strong> <span x-text="comment?.id"></span></p>
+                            <p><strong>Post ID:</strong> <span x-text="comment?.postId"></span></p>
+                            <p><strong>Name:</strong> <span x-text="comment?.name"></span></p>
+                            <p><strong>Email:</strong> <span x-text="comment?.email"></span></p>
+                            <p><strong>Body:</strong> <span x-text="comment?.body"></span></p>
+                        </div>
+                        <div x-show="!comment && !loading" class="text-gray-500 italic">
+                            No comment data loaded
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raw JSON Display -->
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="mb-3 font-semibold text-gray-800 text-lg">Raw JSON Data</h3>
+                    <div class="gap-4 grid grid-cols-1 md:grid-cols-3">
+                        <div>
+                            <h4 class="mb-2 font-medium text-gray-700">Post JSON:</h4>
+                            <pre x-show="post" class="bg-white p-3 border rounded max-h-40 overflow-auto text-xs" x-text="JSON.stringify(post, null, 2)"></pre>
+                            <p x-show="!post" class="text-gray-500 text-sm italic">No data</p>
+                        </div>
+                        <div>
+                            <h4 class="mb-2 font-medium text-gray-700">User JSON:</h4>
+                            <pre x-show="user" class="bg-white p-3 border rounded max-h-40 overflow-auto text-xs" x-text="JSON.stringify(user, null, 2)"></pre>
+                            <p x-show="!user" class="text-gray-500 text-sm italic">No data</p>
+                        </div>
+                        <div>
+                            <h4 class="mb-2 font-medium text-gray-700">Comment JSON:</h4>
+                            <pre x-show="comment" class="bg-white p-3 border rounded max-h-40 overflow-auto text-xs" x-text="JSON.stringify(comment, null, 2)"></pre>
+                            <p x-show="!comment" class="text-gray-500 text-sm italic">No data</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Example: Fetch with Property Extraction -->
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h3 class="mb-3 font-semibold text-gray-800 text-lg">Advanced Example: Property Extraction</h3>
+                    <div class="space-y-4">
+                        <div class="gap-4 grid grid-cols-1 md:grid-cols-3">
+                            <div>
+                                <button @click="fetchData('https://jsonplaceholder.typicode.com/posts/2', 'postTitle', 'title')"
+                                        :disabled="loading"
+                                        class="bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 px-4 py-2 rounded w-full text-white transition-colors">
+                                    Get Post Title Only
+                                </button>
+                                <p x-show="postTitle" class="mt-2 text-sm"><strong>Title:</strong> <span x-text="postTitle"></span></p>
+                            </div>
+                            <div>
+                                <button @click="fetchData('https://jsonplaceholder.typicode.com/users/2', 'userName', 'name')"
+                                        :disabled="loading"
+                                        class="bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 px-4 py-2 rounded w-full text-white transition-colors">
+                                    Get User Name Only
+                                </button>
+                                <p x-show="userName" class="mt-2 text-sm"><strong>Name:</strong> <span x-text="userName"></span></p>
+                            </div>
+                            <div>
+                                <button @click="fetchData('https://jsonplaceholder.typicode.com/comments/2', 'commentEmail', 'email')"
+                                        :disabled="loading"
+                                        class="bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 px-4 py-2 rounded w-full text-white transition-colors">
+                                    Get Comment Email Only
+                                </button>
+                                <p x-show="commentEmail" class="mt-2 text-sm"><strong>Email:</strong> <span x-text="commentEmail"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

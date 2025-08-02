@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    <title>Document</title>
+</head>
+<body>
+    <div 
+        x-data="videoGrid()" 
+        x-init="init()"
+        class="place-items-center grid grid-cols-2 h-screen"
+    >
+        <template x-for="(video, index) in videos" :key="video.id">
+            <div class="relative border-4 border-green-400 w-1/2 aspect-video overflow-hidden">
+                <div class="top-1/2 absolute inset-x-0 aspect-9/16 -translate-y-1/2">
+                    <div 
+                        :id="`player-${index}`" 
+                        class="opacity-50 w-full h-full pointer-events-none"
+                    ></div>
+                </div>
+                <!-- Loading indicator -->
+                <div 
+                    x-show="!video.loaded" 
+                    class="absolute inset-0 flex justify-center items-center bg-black/50"
+                >
+                    <div class="text-white">Loading...</div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <script>
+        function videoGrid() {
+            return {
+                videos: [
+                    { id: '-6ThDtu3RQE', loaded: false, player: null },
+                    { id: 'TcOAyA-K0yw', loaded: false, player: null },
+                    { id: '0yIdz_H6y38', loaded: false, player: null },
+                    { id: 'mHG9lbLWxuU', loaded: false, player: null }
+                ],
+                
+                init() {
+                    // Load YouTube IFrame API
+                    if (!window.YT) {
+                        const tag = document.createElement('script');
+                        tag.src = "https://www.youtube.com/iframe_api";
+                        const firstScriptTag = document.getElementsByTagName('script')[0];
+                        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+                        
+                        window.onYouTubeIframeAPIReady = () => {
+                            this.createPlayers();
+                        };
+                    } else {
+                        this.createPlayers();
+                    }
+                },
+                
+                createPlayers() {
+                    this.videos.forEach((video, index) => {
+                        // Create each player independently
+                        this.createPlayer(video, index);
+                    });
+                },
+                
+                createPlayer(video, index) {
+                    video.player = new YT.Player(`player-${index}`, {
+                        videoId: video.id,
+                        playerVars: {
+                            autoplay: 1,
+                            mute: 1,
+                            controls: 0,
+                            showinfo: 0,
+                            modestbranding: 1,
+                            loop: 1,
+                            playlist: video.id,
+                            start: 40,
+                            end: 43,
+                            rel: 0,
+                            playsinline: 1,
+                            origin: window.location.origin
+                        },
+                        events: {
+                            'onReady': (event) => {
+                                // Start playing as soon as this individual video is ready
+                                video.loaded = true;
+                                event.target.playVideo();
+                            },
+                            'onStateChange': (event) => {
+                                // Handle video end to loop within time range
+                                if (event.data === YT.PlayerState.ENDED) {
+                                    event.target.seekTo(40);
+                                    event.target.playVideo();
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>

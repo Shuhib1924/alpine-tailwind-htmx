@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive YouTube Video Gallery - Lite Embed</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lite YouTube Embed CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lite-youtube-embed/0.2.0/lite-yt-embed.css">
+    
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.3/cdn.min.js"></script>
+    
+    <!-- Lite YouTube Embed JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lite-youtube-embed/0.2.0/lite-yt-embed.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom styles for lite-youtube-embed integration */
+        lite-youtube {
+            border-radius: 0.75rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        lite-youtube:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Loading overlay styles */
+        .loading-overlay {
+            background: linear-gradient(45deg, #f3f4f6, #e5e7eb, #f3f4f6);
+            background-size: 200% 200%;
+            animation: gradient 2s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Auto-play indicator */
+        .auto-play-indicator {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 dark:from-gray-900 to-gray-100 dark:to-gray-800 min-h-screen transition-colors duration-300">
+    <div class="mx-auto px-4 py-8 container" x-data="videoGallery()">
+        <!-- Header -->
+        <div class="mb-12 text-center">
+            <h1 class="mb-4 font-bold text-gray-900 dark:text-white text-5xl animate-fade-in">
+                YouTube Video Gallery
+            </h1>
+            <p class="mb-6 text-gray-600 dark:text-gray-300 text-lg animate-slide-up">
+                Fast-loading thumbnails with automatic playback
+            </p>
+            
+            <!-- Dark Mode Toggle -->
+            <button 
+                @click="toggleDarkMode()"
+                class="inline-flex items-center bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-sm px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200"
+                :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+            >
+                <svg x-show="!darkMode" class="mr-2 w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                </svg>
+                <svg x-show="darkMode" class="mr-2 w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+                <span x-text="darkMode ? 'Light Mode' : 'Dark Mode'" class="font-medium text-gray-700 dark:text-gray-300 text-sm"></span>
+            </button>
+        </div>
+
+        <!-- Video Gallery Grid -->
+        <div class="gap-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 mb-12">
+            <template x-for="(video, index) in videos" :key="video.id">
+                <div class="group relative animate-fade-in" :style="`animation-delay: ${index * 0.1}s`">
+                    <!-- Loading Overlay -->
+                    <div 
+                        x-show="video.loading" 
+                        class="z-20 absolute inset-0 flex justify-center items-center rounded-xl loading-overlay"
+                        x-transition:enter="transition ease-out duration-300"
+                        x-transition:enter-start="opacity-0"
+                        x-transition:enter-end="opacity-100"
+                        x-transition:leave="transition ease-in duration-200"
+                        x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0"
+                    >
+                        <div class="text-center">
+                            <div class="mx-auto mb-4 border-4 border-t-transparent border-blue-500 rounded-full w-12 h-12 animate-spin"></div>
+                            <p class="font-medium text-gray-600 dark:text-gray-300">Loading video...</p>
+                        </div>
+                    </div>
+
+                    <!-- Auto-play Indicator -->
+                    <div 
+                        x-show="!video.playing && !video.loading" 
+                        class="animate-pulse-slow auto-play-indicator"
+                        x-transition:enter="transition ease-out duration-300"
+                        x-transition:enter-start="opacity-0 scale-95"
+                        x-transition:enter-end="opacity-100 scale-100"
+                    >
+                        Auto-play
+                    </div>
+
+                    <!-- Status Badge -->
+                    <div 
+                        class="top-3 left-3 z-10 absolute px-3 py-1 rounded-full font-semibold text-xs transition-all duration-300"
+                        :class="getStatusBadgeClass(video)"
+                        x-show="video.status !== 'ready'"
+                        x-transition:enter="transition ease-out duration-300"
+                        x-transition:enter-start="opacity-0 scale-95"
+                        x-transition:enter-end="opacity-100 scale-100"
+                    >
+                        <span x-text="video.status"></span>
+                    </div>
+
+                    <!-- Lite YouTube Embed -->
+                    <lite-youtube 
+                        :videoid="video.id"
+                        class="shadow-xl hover:shadow-2xl w-full aspect-video transition-all duration-300"
+                        :style="`filter: ${video.loading ? 'blur(2px) brightness(0.7)' : 'none'}`"
+                        x-ref="`video_${index}`"
+                        @click="handleVideoClick(index)"
+                    ></lite-youtube>
+
+                    <!-- Video Info -->
+                    <div class="mt-4 text-center">
+                        <h3 class="mb-2 font-semibold text-gray-900 dark:text-white text-lg" x-text="video.title"></h3>
+                        <div class="flex justify-center items-center space-x-4 text-gray-600 dark:text-gray-400 text-sm">
+                            <span class="flex items-center">
+                                <svg class="mr-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path>
+                                </svg>
+                                <span x-text="video.status === 'playing' ? 'Playing' : 'Ready'"></span>
+                            </span>
+                            <span class="rounded-full w-2 h-2" :class="video.playing ? 'bg-green-500 animate-pulse' : 'bg-gray-400'"></span>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Statistics Dashboard -->
+        <div class="bg-white dark:bg-gray-800 shadow-xl p-8 rounded-2xl animate-slide-up">
+            <h2 class="mb-6 font-bold text-gray-900 dark:text-white text-2xl text-center">Gallery Statistics</h2>
+            <div class="gap-6 grid grid-cols-2 md:grid-cols-4">
+                <div class="text-center">
+                    <div class="mb-2 font-bold text-blue-600 dark:text-blue-400 text-3xl" x-text="videos.length"></div>
+                    <div class="font-medium text-gray-600 dark:text-gray-400 text-sm">Total Videos</div>
+                </div>
+                <div class="text-center">
+                    <div class="mb-2 font-bold text-green-600 dark:text-green-400 text-3xl" x-text="playingCount"></div>
+                    <div class="font-medium text-gray-600 dark:text-gray-400 text-sm">Playing</div>
+                </div>
+                <div class="text-center">
+                    <div class="mb-2 font-bold text-yellow-600 dark:text-yellow-400 text-3xl" x-text="loadingCount"></div>
+                    <div class="font-medium text-gray-600 dark:text-gray-400 text-sm">Loading</div>
+                </div>
+                <div class="text-center">
+                    <div class="mb-2 font-bold text-gray-600 dark:text-gray-400 text-3xl" x-text="readyCount"></div>
+                    <div class="font-medium text-gray-600 dark:text-gray-400 text-sm">Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Status for Screen Readers -->
+        <div 
+            id="live-status" 
+            class="sr-only" 
+            aria-live="polite" 
+            x-text="statusMessage"
+        ></div>
+    </div>
+
+    <script>
+        function videoGallery() {
+            return {
+                darkMode: localStorage.getItem('darkMode') === 'true' || false,
+                statusMessage: '',
+                videos: [
+                    {
+                        id: 'M7lc1UVf-VE',
+                        title: 'Video 1',
+                        status: 'ready',
+                        loading: false,
+                        playing: false,
+                        autoPlayTriggered: false
+                    },
+                    {
+                        id: 'dQw4w9WgXcQ',
+                        title: 'Video 2',
+                        status: 'ready',
+                        loading: false,
+                        playing: false,
+                        autoPlayTriggered: false
+                    },
+                    {
+                        id: 'ScMzIvxBSi4',
+                        title: 'Video 3',
+                        status: 'ready',
+                        loading: false,
+                        playing: false,
+                        autoPlayTriggered: false
+                    },
+                    {
+                        id: '3GwjfUFyY6M',
+                        title: 'Video 4',
+                        status: 'ready',
+                        loading: false,
+                        playing: false,
+                        autoPlayTriggered: false
+                    }
+                ],
+
+                init() {
+                    // Initialize dark mode
+                    if (this.darkMode) {
+                        document.documentElement.classList.add('dark');
+                    }
+                    
+                    // Set initial status
+                    this.statusMessage = 'Video gallery loaded. Videos will auto-play when ready.';
+                    
+                    // Start auto-play sequence after a short delay
+                    setTimeout(() => {
+                        this.startAutoPlaySequence();
+                    }, 2000);
+                },
+
+                get playingCount() {
+                    return this.videos.filter(video => video.playing).length;
+                },
+
+                get loadingCount() {
+                    return this.videos.filter(video => video.loading).length;
+                },
+
+                get readyCount() {
+                    return this.videos.filter(video => video.status === 'ready' && !video.loading && !video.playing).length;
+                },
+
+                toggleDarkMode() {
+                    this.darkMode = !this.darkMode;
+                    if (this.darkMode) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                    localStorage.setItem('darkMode', this.darkMode);
+                    this.statusMessage = `Switched to ${this.darkMode ? 'dark' : 'light'} mode`;
+                },
+
+                async startAutoPlaySequence() {
+                    // Play videos in sequence with staggered timing
+                    for (let i = 0; i < this.videos.length; i++) {
+                        if (!this.videos[i].autoPlayTriggered) {
+                            await this.autoPlayVideo(i);
+                            // Add delay between auto-plays to prevent overwhelming
+                            await new Promise(resolve => setTimeout(resolve, 1500));
+                        }
+                    }
+                },
+
+                async autoPlayVideo(index) {
+                    const video = this.videos[index];
+                    if (video.autoPlayTriggered) return;
+
+                    video.autoPlayTriggered = true;
+                    video.loading = true;
+                    video.status = 'loading';
+                    
+                    this.statusMessage = `Auto-playing video ${index + 1}...`;
+
+                    // Programmatically trigger the lite-youtube-embed
+                    const liteYouTube = this.$refs[`video_${index}`];
+                    if (liteYouTube) {
+                        // Simulate click to trigger lite-youtube-embed
+                        liteYouTube.click();
+                        
+                        // Wait for the iframe to load
+                        setTimeout(() => {
+                            video.loading = false;
+                            video.playing = true;
+                            video.status = 'playing';
+                            this.statusMessage = `Video ${index + 1} is now playing`;
+                        }, 2000);
+                    }
+                },
+
+                handleVideoClick(index) {
+                    const video = this.videos[index];
+                    if (!video.playing && !video.loading) {
+                        video.loading = true;
+                        video.status = 'loading';
+                        
+                        setTimeout(() => {
+                            video.loading = false;
+                            video.playing = true;
+                            video.status = 'playing';
+                            this.statusMessage = `Video ${index + 1} started playing`;
+                        }, 1500);
+                    }
+                },
+
+                getStatusBadgeClass(video) {
+                    switch (video.status) {
+                        case 'loading':
+                            return 'bg-yellow-500 text-white';
+                        case 'playing':
+                            return 'bg-green-500 text-white';
+                        case 'error':
+                            return 'bg-red-500 text-white';
+                        default:
+                            return 'bg-blue-500 text-white';
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+

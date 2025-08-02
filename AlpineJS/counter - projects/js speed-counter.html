@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="flex flex-col items-center content-center justify-center min-h-screen mx-auto bg-gray-200">
+
+            <div class="hover:shadow-md w-64 p-4 mb-12 bg-white rounded shadow-xl">
+                <div class="flex items-center">
+                    <div class="flex">
+                        <span class="p-3 bg-gray-200 rounded-md">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="text-primary feather feather-briefcase"
+                            >
+                                <rect
+                                    x="2"
+                                    y="7"
+                                    width="20"
+                                    height="14"
+                                    rx="2"
+                                    ry="2"
+                                ></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="flex-1 ml-4 text-sm">
+                        <p class="mb-3 font-bold">TOTAL PROJECTS
+                        </p>
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="flex-grow mb-0 text-3xl font-bold">
+                                <span
+                                    x-data="animatedCounter(673, 200, 0)"
+                                    x-init="updatecounter"
+                                    x-text="Math.round(current)"
+                                ></span>
+                            </h4>
+                            <span class="flex bg-red-100 px-3 py-0.5 pt-1 rounded font-bold text-red-700 text-xs"><i
+                                    class="ri-arrow-down-s-line fs-13 me-1 align-middle"
+                                ></i>5.02 %<span>
+                                </span></span>
+                        </div>
+                        <p class="text-muted text-truncate mb-0">Projects this month</p>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="w-42 p-12 mb-6 text-4xl font-bold text-center text-black bg-white rounded-md"
+                x-data="animatedCounter(300, 200)"
+                x-init="updatecounter"
+                x-text="Math.round(current)"
+            ></div>
+
+            <div
+                x-data="animatedCounter(780, 200)"
+                x-init="updatecounter"
+                x-text="Math.round(current)"
+            ></div>
+
+        </div>
+
+        <script>
+            function animatedCounter(targer, time = 200, start = 0) {
+                return {
+                    current: 0,
+                    target: targer,
+                    time: time,
+                    start: start,
+                    updatecounter: function () {
+                        start = this.start;
+                        const increment = (this.target - start) / this.time;
+                        const handle = setInterval(() => {
+                            if (this.current < this.target)
+                                this.current += increment
+                            else {
+                                clearInterval(handle);
+                                this.current = this.target
+                            }
+                        }, 1);
+                    }
+                };
+            }
+        </script>
+    </body>
+
+</html>

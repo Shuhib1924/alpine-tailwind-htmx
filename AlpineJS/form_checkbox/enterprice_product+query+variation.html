@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <title>Document</title>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+
+    <body>
+        <div x-data="{state: 0}" @click="state > 0 ? (state++, console.log(state)): (state++, console.log(state)) " x-text="state"></div>
+        <template
+            x-data="data()"
+            x-for="p in storages"
+        >
+            <div>
+                <div
+                    x-text="`${p.product.name} | state: ${state}`"
+                    class="font-bold"
+                ></div>
+                <template x-for="q in p.product.query">
+                    <div
+                        x-show="state == p.product.query.indexOf(q)"
+                        x-data="{QueryScope: {
+                                name: q.name,
+                                skip: q.skip,
+                                variations: []
+                            }}"
+                    >
+                        <div
+                            class="text-green-500"
+                            x-text="`productScope: ${JSON.stringify(ProductScope)}`"
+                        ></div>
+                        <div
+                            x-text="`${q.name} |skip:  ${q.skip} | min: ${q.min} | max: ${q.max} | fix_mode: ${q.fix_mode} | single: ${q.single}`"
+                            class="ml-5"
+                        ></div>
+                        <div
+                            class="ml-5 text-yellow-500"
+                            x-text="`queryScope: ${JSON.stringify(QueryScope)}`"
+                        ></div>
+                        <template x-for="v in q.variations">
+                            <div
+                                class="flex gap-4 ml-14"
+                                x-data="{
+                                    VariationScope: {
+                                        qty: 1,
+                                        endskip: 0,
+                                    }
+                                }"
+                                x-init="$watch('VariationScope.qty', (e)=>
+                                {
+                                    if (QueryScope.variations.map(e=>e.name).includes(v.name)) {
+                                        QueryScope.variations.splice(QueryScope.variations.map(e=>e.name).indexOf(v.name), 1, {'name': v.name, 'qty': VariationScope.qty})
+                                    }
+                            })"
+                            >
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        name=""
+                                        id=""
+                                        :checked="QueryScope.variations.some(e=>e.name==v.name)"
+                                        @click="
+                                            if(q.fix_mode){
+                                                if(QueryScope.variations.map(e=>e.name).includes(v.name)){
+                                                    QueryScope.variations.splice(QueryScope.variations.map(e=>e.name).indexOf(v.name), 1);
+                                                    console.log('remove');
+                                                }else if (QueryScope.variations.length == q.max){
+                                                    console.log('you achieved the max');
+                                                    if (max = 0){
+                                                        QueryScope.variations = []
+                                                    } else{
+                                                        QueryScope.variations[q.max-1] = {'name': v.name, 'qty': v.qty, 'endskip': v.endskip};
+                                                    }
+                                                    //console.log('you achieve the max')
+                                                }else{
+                                                    QueryScope.variations.push({'name': v.name, 'qty': v.qty, 'endskip': v.endskip});
+                                                }
+                                            }else if(q.single) {
+                                                QueryScope.variations[0]= {'name': v.name, 'qty': v.qty, 'endskip': v.endskip}
+                                            } else{
+                                                QueryScope.variations.map(e=>e.name).includes(v.name)
+                                                ? (
+                                                    QueryScope.variations.splice(QueryScope.variations.map(e=>e.name).indexOf(v.name), 1)
+                                                )
+                                                : (
+                                                    QueryScope.variations.push({'name': v.name, 'qty': VariationScope.qty, 'endskip': v.endskip})
+                                                )
+                                            }
+                                        "
+
+                                    >
+                                    <span x-text="`${v.name} - ${v.price}`"></span>
+                                </label>
+                                <span>
+                                    <button @click="if (VariationScope.qty > 1) VariationScope.qty--">-</button>
+                                    <span x-text="VariationScope.qty"></span>
+                                    <button @click="VariationScope.qty++">+</button>
+                                </span>
+                                <span x-text="`| endskip: ${v.endskip ?? ''}`"></span>
+                            </div>
+                        </template>
+                        <div class="flex gap-2 ml-5 text-red-500">
+                            <button @click="
+                                const last_skip = ProductScope.at(-1).skip || 0;
+                                console.log(last_skip);
+                                const last_endskip = ProductScope.at(-1).variations.find(e=> e.endskip)?.endskip || 0;
+                                console.log(last_endskip);
+                                state = state -1 -last_skip +last_endskip;
+
+                                ProductScope.some(e=>e.name == QueryScope.name)
+                                ? ProductScope.splice(
+                                    ProductScope.map(e=>e.name).indexOf(QueryScope.name),
+                                    1,
+                                    QueryScope
+                                )
+                                : ProductScope.push(QueryScope); console.log('add by prev');
+                            ">prev</button>
+                            <span x-text="`${state+1}/${p.product.query.length}`"></span>
+                            <button @click="if(state < p.product.query.length - 1) {
+                                const variable_endskip = QueryScope.variations.find(e=> e.endskip)?.endskip ?? 0;
+                                // console.log(variable_endskip);
+                                const difference = q.skip - variable_endskip;
+                                console.log(`diff: ${difference}`);
+                                state = state +1 +difference;
+                                ProductScope.some(e=>e.name == QueryScope.name)
+                                ? ProductScope.splice(
+                                    ProductScope.map(e=>e.name).indexOf(QueryScope.name),
+                                    (difference > 0 ? difference +1 : 1),
+                                    QueryScope
+                                ): ProductScope.push(QueryScope);
+                            }">next</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <!-- <div x-data="data()">
+            <pre x-text="JSON.stringify(storages, null, 2)"></pre>
+        </div> -->
+    </body>
+    <script>
+        function data() {
+            return {
+                state: 0,
+                ProductScope: [],
+                storages: [
+                    {
+                        product: {
+                            name: 'Product 1',
+                            price: 100,
+                            query: [
+                                {
+                                    name: 'Query 1',
+                                    skip: 1,
+                                    fix_mode: true,
+                                    max: 3,
+                                    min: 1,
+                                    variations: [
+                                        { name: 'Variation 1', price: 10, endskip: 0 },
+                                        { name: 'Variation 2', price: 20, endskip: 0 },
+                                        { name: 'Variation 3', price: 30, endskip: 1 },
+                                        { name: 'Variation 4', price: 40, endskip: 0 },
+                                        { name: 'Variation 5', price: 50, endskip: 0 },
+                                        { name: 'Variation 6', price: 60, endskip: 0 }
+                                    ]
+                                },
+                                {
+                                    name: 'Query 2',
+                                    single: true,
+                                    skip: 0,
+                                    variations: [
+                                        { name: 'Variation 3', price: 30, endskip: 0 },
+                                        { name: 'Variation 4', price: 40, endskip: 0 },
+                                        { name: 'Variation 5', price: 50, endskip: 0 },
+                                        { name: 'Variation 6', price: 60, endskip: 0 },
+                                        { name: 'Variation 7', price: 70, endskip: 0 },
+                                        { name: 'Variation 8', price: 80, endskip: 0 },
+                                        { name: 'Variation 9', price: 90, endskip: 0 },
+                                        { name: 'Variation 10', price: 100, endskip: 0 }
+                                    ]
+                                },
+                                {
+                                    name: 'Query 3',
+                                    skip: 0,
+                                    variations: [
+                                        { name: 'Variation 5', price: 50, endskip: 0 },
+                                        { name: 'Variation 6', price: 60, endskip: 0 },
+                                        { name: 'Variation 7', price: 70, endskip: 0 },
+                                        { name: 'Variation 8', price: 80, endskip: 0 },
+                                        { name: 'Variation 9', price: 90, endskip: 0 },
+                                        { name: 'Variation 10', price: 100, endskip: 0 },
+                                        { name: 'Variation 11', price: 110, endskip: 0 },
+                                        { name: 'Variation 12', price: 120, endskip: 0 }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        product: {
+                            name: 'Product 2',
+                            price: 200,
+                            query: [
+                                {
+                                    name: 'Query 4',
+                                    variations: [
+                                        { name: 'Variation 7', price: 70 },
+                                        { name: 'Variation 8', price: 80 }
+                                    ]
+                                },
+                                {
+                                    name: 'Query 5',
+                                    variations: [
+                                        { name: 'Variation 9', price: 90 },
+                                        { name: 'Variation 10', price: 100 }
+                                    ]
+                                },
+                                {
+                                    name: 'Query 6',
+                                    variations: [
+                                        { name: 'Variation 11', price: 110 },
+                                        { name: 'Variation 12', price: 120 }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        product: {
+                            name: 'Product 3',
+                            price: 300,
+                            query: [
+                                {
+                                    name: 'Query 7',
+                                    variations: [
+                                        { name: 'Variation 13', price: 130 },
+                                        { name: 'Variation 14', price: 140 }
+                                    ]
+                                },
+                                {
+                                    name: 'Query 8',
+                                    variations: [
+                                        { name: 'Variation 15', price: 150 },
+                                        { name: 'Variation 16', price: 160 }
+                                    ]
+                                },
+                                {
+                                    name: 'Query 9',
+                                    variations: [
+                                        { name: 'Variation 17', price: 170 },
+                                        { name: 'Variation 18', price: 180 }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    </script>
+
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+    </head>
+
+    <body>
+        <div x-data="{
+        counter: 0,
+
+        getMessage() {
+            this.counter += 2;
+            console.log(`Function executed! Counter is now: ${ this.counter}`);
+            return 'Hello! Counter: ' + this.counter;
+        }
+    }">
+            <h2>Counter: <span x-text="counter"></span></h2>
+
+            <!-- With parentheses - executes the function -->
+            <div>
+                <h3>With parentheses: getMessage()</h3>
+                <button @click="result1 = getMessage()">Click me</button>
+                <p>Result: <span x-text="result1"></span></p>
+            </div>
+
+            <hr>
+
+            <!-- Without parentheses - gets function reference -->
+            <div>
+                <h3>Without parentheses: getMessage</h3>
+                <button @click="result2 = getMessage">Click me</button>
+                <p>Result: <span x-text="result2"></span></p>
+            </div>
+
+            <hr>
+
+            <!-- Direct demonstration -->
+            <div>
+                <h3>Direct comparison:</h3>
+                <p>getMessage() returns: <span x-text="getMessage()"></span></p>
+                <p>getMessage returns: <span x-text="getMessage"></span></p>
+            </div>
+        </div>
+    </body>
+
+</html>

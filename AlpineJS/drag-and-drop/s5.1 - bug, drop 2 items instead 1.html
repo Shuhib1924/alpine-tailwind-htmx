@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Drag and Drop Example</title>
+    </head>
+
+    <body class="bg-gray-100 p-8">
+        <div
+            x-data="{
+        box1: [
+            {id: 1, name: 'Item 1'},
+            {id: 2, name: 'Item 2'},
+            {id: 3, name: 'Item 3'}
+        ],
+        box2: [
+            {id: 4, name: 'Item 4'},
+            {id: 5, name: 'Item 5'},
+            {id: 6, name: 'Item 6'}
+        ],
+        draggedItem: null,
+        sourceBox: null,
+        dragOverItem: null,
+        dragOverBox: null,
+        moveItem(fromBox, toBox, fromIndex, toIndex) {
+            const item = this[fromBox].splice(fromIndex, 1)[0];
+            if (toIndex === undefined) {
+                this[toBox].push(item);
+            } else {
+                this[toBox].splice(toIndex, 0, item);
+            }
+        }
+    }"
+            class="flex space-x-8"
+        >
+            <div
+                class="bg-blue-100 shadow-md p-4 rounded-lg w-1/2 transition-colors duration-200"
+                :class="{'bg-blue-200': dragOverBox === 'box1'}"
+                @dragover.prevent="dragOverBox = 'box1'"
+                @dragleave="dragOverBox = null"
+                @drop.prevent="
+                if (sourceBox !== 'box1') {
+                    moveItem(sourceBox, 'box1', draggedItem.index);
+                }
+                dragOverBox = null;
+             "
+            >
+                <h2 class="mb-4 font-bold text-xl">Box 1</h2>
+                <ul class="space-y-2 min-h-[100px]">
+                    <template
+                        x-for="(item, index) in box1"
+                        :key="item.id"
+                    >
+                        <li
+                            class="bg-blue-500 p-3 rounded-lg text-center text-white cursor-move"
+                            x-text="item.name"
+                            draggable="true"
+                            @dragstart="draggedItem = {item, index}; sourceBox = 'box1'"
+                            @dragend="draggedItem = null; sourceBox = null; dragOverItem = null"
+                            @dragover.prevent="dragOverItem = {item, index}"
+                            @drop.prevent="
+                            if (sourceBox === 'box1') {
+                                moveItem('box1', 'box1', draggedItem.index, index);
+                            } else {
+                                moveItem(sourceBox, 'box1', draggedItem.index, index);
+                            }
+                            dragOverBox = null;
+                        "
+                        ></li>
+                    </template>
+                </ul>
+            </div>
+            <div
+                class="bg-green-100 shadow-md p-4 rounded-lg w-1/2 transition-colors duration-200"
+                :class="{'bg-green-200': dragOverBox === 'box2'}"
+                @dragover.prevent="dragOverBox = 'box2'"
+                @dragleave="dragOverBox = null"
+                @drop.prevent="
+                if (sourceBox !== 'box2') {
+                    moveItem(sourceBox, 'box2', draggedItem.index);
+                }
+                dragOverBox = null;
+             "
+            >
+                <h2 class="mb-4 font-bold text-xl">Box 2</h2>
+                <ul class="space-y-2 min-h-[100px]">
+                    <template
+                        x-for="(item, index) in box2"
+                        :key="item.id"
+                    >
+                        <li
+                            class="bg-green-500 p-3 rounded-lg text-center text-white cursor-move"
+                            x-text="item.name"
+                            draggable="true"
+                            @dragstart="draggedItem = {item, index}; sourceBox = 'box2'"
+                            @dragend="draggedItem = null; sourceBox = null; dragOverItem = null"
+                            @dragover.prevent="dragOverItem = {item, index}"
+                            @drop.prevent="
+                            if (sourceBox === 'box2') {
+                                moveItem('box2', 'box2', draggedItem.index, index);
+                            } else {
+                                moveItem(sourceBox, 'box2', draggedItem.index, index);
+                            }
+                            dragOverBox = null;
+                        "
+                        ></li>
+                    </template>
+                </ul>
+            </div>
+        </div>
+    </body>
+
+</html>

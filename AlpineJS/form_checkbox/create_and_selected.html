@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/@alpinejs/persist"></script>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <form
+            id="d2"
+            x-data="{ list: $persist([]), selected: [], tries: $persist(1), }"
+            action="#"
+            method="POST"
+        >
+            <div x-html="`all users: <u>${list}</u>`"></div>
+            <div x-html="`selected users: <b>${selected}</b>`"></div>
+            <div class="flex gap-4">
+                <button
+                    type="button"
+                    @click=" tries++; list.push(`a${tries}`); selected.push(`a${tries}`); "
+                    class="bg-indigo-400 p-2 text-white"
+                >new user</button>
+                <button
+                    type="button"
+                    class="bg-red-400 p-2 text-white"
+                    @click="list.pop()"
+                >delete user</button>
+            </div>
+            <template x-for="(item, index) in list">
+                <div x-id="['checkbox']">
+                    <input
+                        type="checkbox"
+                        name="ch"
+                        :value="item"
+                        :id="$id('checkbox')"
+                        :checked="selected.includes(item)"
+                        @click="selected.includes(item) ? selected.splice(selected.indexOf(item), 1) : selected.push(item)"
+                    >
+                    <label
+                        class="m-2 px-3 w-min text-white"
+                        :class="selected.includes(item) ? 'bg-green-400' : 'bg-green-200 '"
+                        x-text="item"
+                        :for="$id('checkbox')"
+                    ></label>
+                </div>
+            </template>
+            <button class="bg-yellow-500 p-2 text-white">sending</button>
+        </form>
+    </body>
+
+</html>

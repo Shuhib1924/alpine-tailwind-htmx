@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="./alpine.min.js"></script>
+        <link
+            rel="stylesheet"
+            href="./style.min.css"
+        >
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="mt-12 ml-12 w-fit h-screen">
+            <div
+                x-data="{ open: true }"
+                class="inline-block relative text-left"
+            >
+                <button
+                    @mouseenter="open = !open"
+                    class="focus:outline-none inline-flex justify-center border-gray-300 bg-white shadow-sm px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:ring-offset-gray-100 w-full font-medium text-gray-700 text-sm"
+                > Menu <svg
+                        class="ml-2 w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 9l-7 7-7-7"
+                        ></path>
+                    </svg>
+                </button>
+                <div
+                    x-show="open"
+                    @click.away="open = false"
+                    class="left-0 absolute bg-white ring-opacity-5 shadow-lg mt-2 px-2 py-2 rounded-md ring-1 ring-black w-56 origin-top-left"
+                >
+                    <a
+                        href="#"
+                        class="block hover:bg-gray-100 px-4 py-2 rounded-md text-gray-700 text-sm"
+                    >Save</a>
+                    <div
+                        x-data="{ subMenuOpen: true }"
+                        class="relative"
+                    >
+                        <button
+                            @mouseenter="subMenuOpen = !subMenuOpen"
+                            class="flex justify-between items-center hover:bg-gray-100 px-4 py-2 rounded-md w-full text-gray-700 text-sm"
+                        > Share to <svg
+                                viewBox="0 0 48 48"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="currentColor"
+                                class="ml-2 w-5 h-5"
+                                transform="matrix(1, 0, 0, 1, 0, 0)rotate(270)"
+                            >
+                                <g
+                                    id="SVGRepo_bgCarrier"
+                                    stroke-width="0"
+                                ></g>
+                                <g
+                                    id="SVGRepo_tracerCarrier"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                ></g>
+                                <g id="SVGRepo_iconCarrier">
+                                    <g
+                                        id="Layer_2"
+                                        data-name="Layer 2"
+                                    >
+                                        <g
+                                            id="invisible_box"
+                                            data-name="invisible box"
+                                        >
+                                            <rect
+                                                width="48"
+                                                height="48"
+                                                fill="none"
+                                            ></rect>
+                                        </g>
+                                        <g
+                                            id="icons_Q2"
+                                            data-name="icons Q2"
+                                        >
+                                            <path
+                                                d="M24,27.2,13.4,16.6a1.9,1.9,0,0,0-3,.2,2.1,2.1,0,0,0,.2,2.7l12,11.9a1.9,1.9,0,0,0,2.8,0l12-11.9a2.1,2.1,0,0,0,.2-2.7,1.9,1.9,0,0,0-3-.2Z"
+                                            ></path>
+                                        </g>
+                                    </g>
+                                </g>
+                            </svg>
+                        </button>
+                        <div
+                            x-show="subMenuOpen"
+                            @click.away="subMenuOpen = false"
+                            class="top-0 left-full absolute bg-white ring-opacity-5 shadow-lg ml-4 px-2 py-2 rounded-md ring-1 ring-black w-full"
+                        >
+                            <a
+                                target="_blank"
+                                rel="noopener"
+                                href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ftailwindcomponents.com%2Fu%2Fdhaifullah&amp;text="
+                                class="flex hover:bg-gray-100 px-4 py-2 text-gray-700 text-sm"
+                            >Twitter</a>
+                            <a
+                                target="_blank"
+                                rel="noopener"
+                                href="https://facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftailwindcomponents.com%2Fu%2Fdhaifullah"
+                                class="block hover:bg-gray-100 px-4 py-2 text-gray-700 text-sm"
+                            >Facebook</a>
+                            <a
+                                target="_blank"
+                                rel="noopener"
+                                href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Ftailwindcomponents.com%2Fu%2Fdhaifullah&amp;title=&amp;summary=&amp;source=https%3A%2F%2Ftailwindcomponents.com%2Fu%2Fdhaifullah"
+                                class="block hover:bg-gray-100 px-4 py-2 text-gray-700 text-sm"
+                            >LinkedIn</a>
+                            <a
+                                target="_blank"
+                                rel="noopener"
+                                href="https://www.tumblr.com/widgets/share/tool?posttype=link&amp;title=&amp;caption=&amp;content=https%3A%2F%2Ftailwindcomponents.com%2Fu%2Fdhaifullah&amp;canonicalUrl=https%3A%2F%2Ftailwindcomponents.com%2Fu%2Fdhaifullah&amp;shareSource=tumblr_share_button"
+                                class="block hover:bg-gray-100 px-4 py-2 text-gray-700 text-sm"
+                            >Tumblr</a>
+                            <a
+                                target="_blank"
+                                rel="noopener"
+                                href="https://reddit.com/submit/?url=https%3A%2F%2Ftailwindcomponents.com%2Fu%2Fdhaifullah&amp;resubmit=true&amp;title="
+                                class="block hover:bg-gray-100 px-4 py-2 text-gray-700 text-sm"
+                            >Reddit</a>
+                            <!-- Add more sub-menu items as needed -->
+                        </div>
+                    </div>
+                    <a
+                        href="#"
+                        class="block hover:bg-red-100 px-4 py-2 rounded-md text-red-500 text-sm"
+                    >Report</a>
+                </div>
+            </div>
+        </div>
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+    </body>
+
+</html>

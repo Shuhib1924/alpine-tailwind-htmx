@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            defer
+            src="https://unpkg.com/alpinejs"
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="p-4"
+            x-data="{
+                input: '',
+                taskList: []
+            }"
+        >
+            <form @submit.prevent>
+                <input
+                    type="text"
+                    class="border-2"
+                    x-model="input"
+                >
+                <button
+                    class="bg-blue-300 p-2 text-white cursor-pointer"
+                    type="submit"
+                    @click="taskList.push({id: Date.now(), name: input}); console.log(taskList); input = '';"
+                >add</button>
+            </form>
+            <template
+                x-for="task, index in taskList"
+                :key="task.id"
+            >
+                <div
+                    class="space-x-4 bg-green-200 m-2 p-2 w-fit text-white"
+                    x-data="{'show': false}"
+                    x-show="show"
+                    x-init="$nextTick(() => show = true );"
+                    x-transition:enter="duration-500 ease-out"
+                    x-transition:enter-start="opacity-0"
+                    x-transition:enter-end="opacity-100"
+                    x-transition:leave="duration-500 ease-in"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                >
+                    <span x-text="`${task.name} - ${index} - ${task.id}`"></span>
+                    <span
+                        @click="show=false; setTimeout(() => { taskList.splice(index, 1); console.log(taskList); }, 500)"
+                        class="cursor-pointer"
+                    >X</span>
+                </div>
+            </template>
+            <hr>
+            <button @click="console.log(taskList)">log list</button>
+        </div>
+    </body>
+
+</html>

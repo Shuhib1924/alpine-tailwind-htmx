@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <form
+            action="#"
+            x-data="{
+            previews: [],
+            handleFileUpload(event) {
+                for (let i = 0; i < event.target.files.length; i++) {
+                    this.previews.push(URL.createObjectURL(event.target.files[i]));
+                }
+            },
+            // handleFileUpload(event){
+            //     const files = event.target.files;
+            //     for (let i = 0; i < files.length; i++) {
+            //         const file = files[i];
+            //         const reader = new FileReader();
+            //         reader.addEventListener('load', () => {
+            //             this.previews.push(reader.result);
+            //         });
+            //         reader.readAsDataURL(file);
+            //     }
+            // }
+        }"
+        >
+            <input
+                type="file"
+                multiple
+                @change="handleFileUpload($event)"
+            >
+            <div class="gap-3 grid grid-cols-4">
+                <template
+                    x-for="preview, index in previews"
+                    :key="index"
+                >
+                    <img
+                        class="w-40"
+                        :src="preview"
+                        :alt="index"
+                    >
+                </template>
+            </div>
+        </form>
+    </body>
+
+</html>

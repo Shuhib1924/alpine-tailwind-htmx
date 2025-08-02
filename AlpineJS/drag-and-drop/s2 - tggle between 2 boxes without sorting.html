@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            src="https://unpkg.com/alpinejs"
+            defer
+        ></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div
+            class="flex space-x-8 p-8"
+            x-data="{
+        box1: [
+            {id: 1, name: 'item 1'},
+            {id: 2, name: 'item 2'},
+            {id: 3, name: 'item 3'}
+        ],
+        box2: [],
+        draggedItem: null,
+    }"
+        >
+            <div
+                id="box1"
+                class="bg-blue-100 shadow-md p-4 rounded-lg w-1/2"
+                @dragenter="$el.classList.add('bg-blue-200')"
+                @dragleave="$el.classList.remove('bg-blue-200')"
+                @dragover.prevent
+                @drop="
+                box1.push(draggedItem);
+                box2 = box2.filter(item => item.id !== draggedItem.id);
+                //$event.target.closest('#box2').classList.remove('bg-green-200')
+                $el.classList.remove('bg-blue-200')
+                "
+            >
+                <h2 class="mb-4 font-bold text-xl">Box 1</h2>
+                <ul class="space-y-3">
+                    <template
+                        x-for="item in box1"
+                        :key="item.id"
+                    >
+                        <li
+                            class="bg-blue-500 p-3 rounded-lg text-center text-white cursor-move"
+                            x-text="item.name"
+                            draggable="true"
+                            @dragstart="draggedItem = item"
+                            @dragend="draggedItem = null"
+                        >
+                        </li>
+                    </template>
+                </ul>
+            </div>
+            <div
+                id="box2"
+                class="bg-green-100 shadow-md p-4 rounded-lg w-1/2"
+                @dragenter="$el.classList.add('bg-green-200')"
+                @dragleave="$el.classList.remove('bg-green-200')"
+                @dragover.prevent
+                @drop="
+                box2.push(draggedItem);
+                box1 = box1.filter(item => item.id !== draggedItem.id);
+                $el.classList.remove('bg-green-200')
+             "
+            >
+                <h2 class="mb-4 font-bold text-xl">Box 2</h2>
+                <ul class="space-y-3">
+                    <template
+                        x-for="item in box2"
+                        :key="item.id"
+                    >
+                        <li
+                            class="bg-green-500 p-3 rounded-lg text-center text-white cursor-move"
+                            x-text="item.name"
+                            draggable="true"
+                            @dragstart="draggedItem = item"
+                            @dragend="draggedItem = null"
+                        >
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </div>
+    </body>
+
+</html>

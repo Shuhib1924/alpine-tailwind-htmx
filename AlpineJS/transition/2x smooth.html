@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script
+            defer
+            src="./alpine.min.js"
+        ></script>
+        <script src="./htmx.min.js"></script>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <!-- <link
+            rel="stylesheet"
+            href="style.min.css"
+        > -->
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="space-y-8 mx-auto py-8 w-3/4">
+            <h1 class="mx-auto w-fit text-3xl">accordion</h1>
+            <div x-data="{selected:null}">
+                <button
+                    class="flex justify-between bg-cyan-300 p-3 rounded-t-xl w-full text-white"
+                    @click="selected !== 1? selected=1 : selected=null"
+                >
+                    <div>Accordion 1</div>
+                    <div :class="{'rotate-90 transition-all' : selected === 1}">&#11166;</div>
+                </button>
+                <div
+                    x-ref="box1"
+                    :style="selected === 1? 'max-height: ' + $refs.box1.scrollHeight + 'px' : ''"
+                    class="bg-cyan-100 rounded-b-xl w-full max-h-0 text-cyan-600 transition-all overflow-hidden"
+                >
+                    <p class="m-8">Lorem ipsum dolor sit amet. Lorem ipsum
+                        dolor sit amet consectetur adipisicing elit. Nemo laboriosam magnam ipsam sequi explicabo velit
+                        recusandae fuga dolore beatae quia doloribus id, laborum quidem aperiam non dicta dolorum nisi
+                        harum!</p>
+                </div>
+                <button
+                    class="flex justify-between bg-rose-300 p-3 w-full text-white"
+                    @click="selected !== 2? selected=2 : selected=null"
+                >
+                    <div>Accordion 2</div>
+                    <div :class="{'rotate-90 transition-all' : selected === 2}">&#11166;</div>
+                </button>
+                <div
+                    x-ref="box2"
+                    :style="selected === 2? 'max-height: ' + $refs.box2.scrollHeight + 'px' : ''"
+                    class="bg-rose-100 w-full max-h-0 text-rose-600 transition-all overflow-hidden"
+                >
+                    <p class="m-8">Lorem ipsum dolor sit amet. Lorem ipsum
+                        dolor sit amet consectetur adipisicing elit. Nemo laboriosam magnam ipsam sequi explicabo velit
+                        recusandae fuga dolore beatae quia doloribus id, laborum quidem aperiam non dicta dolorum nisi
+                        harum!</p>
+                </div>
+                <button
+                    class="flex justify-between bg-lime-300 p-3 rounded-b-xl w-full text-white"
+                    :class="{'rounded-b-none' : selected === 3}"
+                    @click="selected !== 3? selected=3 : selected=null"
+                >
+                    <div>Accordion text 1</div>
+                    <div :class="{'rotate-90 transition-all' : selected === 3}">&#11166;</div>
+                </button>
+                <div
+                    x-ref="box3"
+                    :style="selected === 3? 'max-height: ' + $refs.box3.scrollHeight + 'px' : ''"
+                    class="bg-lime-100 rounded-b-xl w-full max-h-0 text-lime-600 transition-all overflow-hidden"
+                >
+                    <p class="m-8">Lorem ipsum dolor sit amet. Lorem ipsum
+                        dolor sit amet consectetur adipisicing elit. Nemo laboriosam magnam ipsam sequi explicabo velit
+                        recusandae fuga dolore beatae quia doloribus id, laborum quidem aperiam non dicta dolorum nisi
+                        harum!</p>
+                </div>
+            </div>
+            <hr>
+            <h1 class="mx-auto w-fit text-3xl">notification</h1>
+            <div
+                class="relative bg-emerald-500 max-h-0 transition-all cursor-pointer overflow-hidden"
+                x-data="{show:true}"
+                x-ref="box4"
+                :style="show==true? 'max-height: ' + $refs.box4.scrollHeight + 'px' : ''"
+            >
+                <div
+                    @click="show = !show"
+                    class="top-2 right-3 absolute border-white border rounded-full text-white text-xl"
+                >&#10008</div>
+                <h1 class="p-6 text-3xl text-white">title</h1>
+                <p class="p-4 text-white">Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ea odit laborum
+                    dolore nemo odio at ratione, aperiam accusamus rerum eos?</p>
+            </div>
+            <hr>
+        </div>
+    </body>
+
+</html>
