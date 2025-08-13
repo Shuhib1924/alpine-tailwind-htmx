@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <!-- Performance hints -->
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin>
+  <link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+  <link rel="preconnect" href="https://i9.ytimg.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com" crossorigin>
+
+  <!-- IFrame API ready shim (must come before the API script) -->
+  <script>
+    window.__ytApiReady = false;
+    window.onYouTubeIframeAPIReady = () => {
+      window.__ytApiReady = true;
+      document.dispatchEvent(new CustomEvent('yt-api-ready'));
+    };
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <title>YouTube IFrame API Loader – 12 videos</title>
+</head>
+<body>
+  <div
+    x-data="videoGrid()"
+    x-init="init()"
+    class="place-content-center gap-4 grid grid-cols-3 bg-gray-50 h-screen"
+  >
+    <!-- Stats + Controls -->
+    <div class="flex justify-between items-center col-span-3 mb-2 px-4">
+      <div class="text-sm">
+        <span class="font-bold" x-text="activeLoading"></span> loading |
+        <span class="font-bold" x-text="loadedCount"></span> loaded
+        <template x-if="loadedCount === links.length">
+          <span class="ml-3 font-bold text-green-600">All videos started!</span>
+        </template>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="text-gray-600 text-xs">Concurrency:</label>
+        <select
+          class="px-2 py-1 border rounded text-sm"
+          x-model.number="maxConcurrent"
+          @change="applyNewConcurrency()"
+        >
+          <option :value="1">1</option>
+          <option :value="2">2</option>
+          <option :value="3">3</option>
+          <option :value="4">4</option>
+        </select>
+
+        <button
+          class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-white text-sm"
+          @click="reloadAll()"
+          title="Destroy and reload all players"
+        >
+          Reload all
+        </button>
+
+        <button
+          class="hover:bg-gray-100 px-3 py-1 border border-gray-300 rounded text-gray-700 text-sm"
+          @click="clearHistory()"
+          title="Clear timing history"
+        >
+          Clear history
+        </button>
+      </div>
+    </div>
+
+    <!-- Video Cards -->
+    <template x-for="(link, idx) in links" :key="idx">
+      <div class="relative flex flex-col bg-white shadow-lg border-4 border-green-400 rounded-xl w-11/12 aspect-video overflow-hidden">
+        <!-- Per-card reload -->
+        <button
+          class="top-2 right-2 z-30 absolute bg-white/90 hover:bg-white px-2 py-0.5 border border-gray-300 rounded text-gray-700 text-xs"
+          @click.stop="reloadOne(idx)"
+          title="Reload this video"
+        >↻ Reload</button>
+
+        <!-- Player container (IFrame API will inject the iframe here) -->
+        <div class="top-1/2 absolute w-full aspect-9/16 -translate-y-1/2">
+          <div
+            :id="playerElId(idx)"
+            class="absolute inset-0 w-full h-full"
+          ></div>
+
+          <!-- Loading / Error Overlay -->
+          <div
+            x-show="videoStates[idx].loading || videoStates[idx].error"
+            class="z-10 absolute inset-0 flex justify-center items-center"
+            :class="videoStates[idx].error ? 'bg-red-50' : 'bg-white/50'"
+          >
+            <template x-if="!videoStates[idx].error">
+              <div class="flex flex-col items-center">
+                <svg class="mb-2 w-7 h-7 text-blue-500 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                </svg>
+                <span class="font-semibold text-blue-500 text-xs">Loading…</span>
+              </div>
+            </template>
+            <template x-if="videoStates[idx].error">
+              <div class="font-medium text-red-700 text-xs">
+                Error <span x-text="videoStates[idx].error"></span>. Click Reload.
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Timing Info -->
+        <div class="bottom-1 left-2 z-20 absolute space-x-2 bg-white shadow px-2 py-1 rounded text-[11px] text-gray-700"
+             x-show="videoStates[idx].readyTimes.length || videoStates[idx].playTimes.length">
+          <template x-if="videoStates[idx].readyTimes.length">
+            <span>
+              Ready:
+              <b x-text="latestReady(videoStates[idx])"></b>s
+              <template x-if="videoStates[idx].readyTimes.length > 1">
+                <span :class="deltaReadyClass(videoStates[idx])">
+                  (Δ <span x-text="deltaReady(videoStates[idx]).toFixed(2)"></span>s
+                  vs <span x-text="prevReady(videoStates[idx])"></span>s)
+                </span>
+              </template>
+            </span>
+          </template>
+          <template x-if="videoStates[idx].playTimes.length">
+            <span>
+              First frame:
+              <b x-text="latestPlay(videoStates[idx])"></b>s
+              <template x-if="videoStates[idx].playTimes.length > 1">
+                <span :class="deltaPlayClass(videoStates[idx])">
+                  (Δ <span x-text="deltaPlay(videoStates[idx]).toFixed(2)"></span>s
+                  vs <span x-text="prevPlay(videoStates[idx])"></span>s)
+                </span>
+              </template>
+            </span>
+          </template>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <script>
+    function videoGrid() {
+      // Preferences
+      const preferNoCookie = true;        // set to false for slightly better caching
+      const enableLowStart = true;        // 'small' quality on start, ramp to auto later
+      const rampDelayMs = 1000;           // how long after first frame to ramp quality
+      const releaseSlotOn = 'play';       // 'ready' or 'play' (controls when we free a queue slot)
+      const HOST = preferNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+
+      const defaultConcurrency = window.matchMedia('(max-width: 768px)').matches ? 2 : 3;
+
+      return {
+        links: [
+          'rCP983diVSc','Rh0HtyKPvQE','UE6J-XG6I4M','4F1dbot6a8A','mjoBhtbt4dE','cpGjqzvtqd4',
+          'Klqki4fOA84','pS58cwonOFQ','41MpTzNZE9A','RJ32px6w5S4','MUwzJDS-5Ek','lPaTqg1wawI'
+        ],
+
+        players: [],        // YT.Player instances or null
+        videoStates: [],    // per-video state + timing history
+        queue: [],
+        activeLoading: 0,
+        maxConcurrent: defaultConcurrency,
+        loadedCount: 0,
+        started: false,
+
+        init() {
+          // Initialize state
+          this.videoStates = this.links.map(l => ({
+            id: this.normalizeId(l),
+            loading: false,
+            loaded: false,
+            error: null,
+            // one-run marks
+            t0: null,
+            tReady: null,
+            tPlay: null,
+            seenBuffer: false,
+            seenPlay: false,
+            qualityRamped: false,
+            rampTimer: null,
+            // history
+            readyTimes: [],
+            playTimes: []
+          }));
+
+          this.players = Array(this.links.length).fill(null);
+          this.queue = this.videoStates.map((_, i) => i);
+          this.activeLoading = 0;
+          this.loadedCount = 0;
+
+          // Wait for the IFrame API if needed
+          if (window.__ytApiReady) {
+            this.startInitialBatch();
+          } else {
+            document.addEventListener('yt-api-ready', () => this.startInitialBatch(), { once: true });
+          }
+        },
+
+        startInitialBatch() {
+          this.started = true;
+          const firstBatch = Math.min(this.maxConcurrent, this.queue.length);
+          for (let i = 0; i < firstBatch; i++) this.startNext();
+        },
+
+        applyNewConcurrency() {
+          this.fillSlots();
+        },
+
+        fillSlots() {
+          while (this.activeLoading < this.maxConcurrent && this.queue.length) {
+            this.startNext();
+          }
+        },
+
+        startNext() {
+          if (this.activeLoading >= this.maxConcurrent) return;
+          const idx = this.queue.shift();
+          if (idx === undefined) return;
+
+          const st = this.videoStates[idx];
+          if (st.loading) return;
+
+          // Reset per-run marks
+          st.error = null;
+          st.loaded = false;
+          st.seenBuffer = false;
+          st.seenPlay = false;
+          st.qualityRamped = false;
+          if (st.rampTimer) { clearTimeout(st.rampTimer); st.rampTimer = null; }
+
+          st.t0 = performance.now();
+          st.tReady = null;
+          st.tPlay = null;
+          st.loading = true;
+
+          this.activeLoading++;
+
+          // Create the player
+          const elId = this.playerElId(idx);
+          // Ensure container is empty before creating (in case of reload)
+          const el = document.getElementById(elId);
+          if (el) el.innerHTML = '';
+
+          try {
+            const player = new YT.Player(elId, {
+              host: HOST,             // privacy host support
+              width: '100%',
+              height: '100%',
+              videoId: st.id,
+              playerVars: {
+                autoplay: 1,
+                controls: 0,
+                rel: 0,
+                playsinline: 1,
+                loop: 1,
+                playlist: st.id,      // required for looping
+                start: 40,
+                end: 43,
+                color: 'white',
+                iv_load_policy: 3,
+                cc_load_policy: 0,
+                disablekb: 1,
+                fs: 0,
+                // vq: 'small' // hint only; we set via API to ensure it applies
+              },
+              events: {
+                onReady: (ev) => this.onReady(idx, ev),
+                onStateChange: (ev) => this.onStateChange(idx, ev),
+                onError: (ev) => this.onError(idx, ev)
+              }
+            });
+            this.players[idx] = player;
+          } catch (e) {
+            // Fail fast, free slot
+            st.loading = false;
+            st.error = 'init';
+            this.activeLoading = Math.max(0, this.activeLoading - 1);
+            this.fillSlots();
+          }
+        },
+
+        onReady(idx, ev) {
+          const st = this.videoStates[idx];
+          if (!st.loading) return;
+
+          // Record Ready time
+          st.tReady = (performance.now() - st.t0) / 1000;
+          st.readyTimes.push(st.tReady);
+
+          // Ensure autoplay with mute (reliable across browsers)
+          const p = this.players[idx];
+          try {
+            p.mute();
+          } catch {}
+          try {
+            if (enableLowStart) p.setPlaybackQuality('small');
+          } catch {}
+          try {
+            p.playVideo();
+          } catch {}
+
+          if (releaseSlotOn === 'ready') {
+            this.finishLoad(idx);
+          }
+        },
+
+        onStateChange(idx, ev) {
+          const st = this.videoStates[idx];
+          const state = ev.data;
+
+          // BUFFERING (3)
+          if (state === YT.PlayerState.BUFFERING && !st.seenBuffer) {
+            st.seenBuffer = true;
+          }
+
+          // PLAYING (1) — proxy for "first frame shown"
+          if (state === YT.PlayerState.PLAYING && !st.seenPlay) {
+            st.seenPlay = true;
+            st.tPlay = (performance.now() - st.t0) / 1000;
+            st.playTimes.push(st.tPlay);
+
+            // After first frame, optionally ramp quality back to auto/default
+            if (enableLowStart && !st.qualityRamped) {
+              st.qualityRamped = true;
+              st.rampTimer = setTimeout(() => {
+                try {
+                  this.players[idx]?.setPlaybackQuality('default');
+                } catch {}
+              }, rampDelayMs);
+            }
+
+            if (releaseSlotOn === 'play') {
+              this.finishLoad(idx);
+            }
+          }
+        },
+
+        onError(idx, ev) {
+          const st = this.videoStates[idx];
+          st.error = ev && typeof ev.data !== 'undefined' ? String(ev.data) : 'unknown';
+          st.loading = false;
+          // Free slot so queue progresses
+          this.activeLoading = Math.max(0, this.activeLoading - 1);
+          this.fillSlots();
+        },
+
+        finishLoad(idx) {
+          const st = this.videoStates[idx];
+          if (!st.loading) return;
+
+          st.loading = false;
+          st.loaded = true;
+          this.loadedCount = this.videoStates.filter(v => v.loaded).length;
+
+          this.activeLoading = Math.max(0, this.activeLoading - 1);
+          // Defer to keep UI responsive
+          setTimeout(() => this.fillSlots(), 0);
+        },
+
+        reloadAll() {
+          // Destroy all players; keep history arrays
+          for (let i = 0; i < this.players.length; i++) {
+            this.destroyPlayer(i);
+            // Reset run-specific state
+            const st = this.videoStates[i];
+            st.loading = false;
+            st.loaded = false;
+            st.error = null;
+            st.t0 = st.tReady = st.tPlay = null;
+            st.seenBuffer = st.seenPlay = false;
+            st.qualityRamped = false;
+            if (st.rampTimer) { clearTimeout(st.rampTimer); st.rampTimer = null; }
+          }
+          this.activeLoading = 0;
+          this.loadedCount = 0;
+          this.queue = this.videoStates.map((_, i) => i);
+          setTimeout(() => this.fillSlots(), 50);
+        },
+
+        reloadOne(idx) {
+          const wasLoading = this.videoStates[idx].loading;
+          this.destroyPlayer(idx);
+
+          const st = this.videoStates[idx];
+          st.loading = false;
+          st.loaded = false;
+          st.error = null;
+          st.t0 = st.tReady = st.tPlay = null;
+          st.seenBuffer = st.seenPlay = false;
+          st.qualityRamped = false;
+          if (st.rampTimer) { clearTimeout(st.rampTimer); st.rampTimer = null; }
+
+          if (wasLoading) this.activeLoading = Math.max(0, this.activeLoading - 1);
+          // Put at front of queue
+          this.queue = [idx, ...this.queue.filter(i => i !== idx)];
+          setTimeout(() => this.fillSlots(), 30);
+        },
+
+        destroyPlayer(idx) {
+          try {
+            this.players[idx]?.stopVideo?.();
+          } catch {}
+          try {
+            this.players[idx]?.destroy?.();
+          } catch {}
+          this.players[idx] = null;
+
+          // Ensure container is cleared (API usually removes iframe on destroy)
+          const el = document.getElementById(this.playerElId(idx));
+          if (el) el.innerHTML = '';
+        },
+
+        clearHistory() {
+          this.videoStates.forEach(st => {
+            st.readyTimes = [];
+            st.playTimes = [];
+          });
+        },
+
+        // UI helpers
+        playerElId(idx) { return `player-${idx}`; },
+
+        latestReady(st) {
+          const t = st.readyTimes.at(-1); return t != null ? t.toFixed(2) : '0.00';
+        },
+        prevReady(st) {
+          const t = st.readyTimes.length > 1 ? st.readyTimes.at(-2) : null;
+          return t != null ? t.toFixed(2) : '—';
+        },
+        deltaReady(st) {
+          if (st.readyTimes.length < 2) return 0;
+          return st.readyTimes.at(-1) - st.readyTimes.at(-2);
+        },
+        deltaReadyClass(st) {
+          const d = this.deltaReady(st);
+          return d > 0.01 ? 'text-red-600' : d < -0.01 ? 'text-green-600' : 'text-gray-500';
+        },
+
+        latestPlay(st) {
+          const t = st.playTimes.at(-1); return t != null ? t.toFixed(2) : '0.00';
+        },
+        prevPlay(st) {
+          const t = st.playTimes.length > 1 ? st.playTimes.at(-2) : null;
+          return t != null ? t.toFixed(2) : '—';
+        },
+        deltaPlay(st) {
+          if (st.playTimes.length < 2) return 0;
+          return st.playTimes.at(-1) - st.playTimes.at(-2);
+        },
+        deltaPlayClass(st) {
+          const d = this.deltaPlay(st);
+          return d > 0.01 ? 'text-red-600' : d < -0.01 ? 'text-green-600' : 'text-gray-500';
+        },
+
+        normalizeId(link) {
+          if (!link) return '';
+          const s = String(link).trim();
+          const vMatch = s.match(/[?&]v=([^&]+)/);
+          if (vMatch) return vMatch[1];
+          const short = s.match(/youtu\.be\/([^?&]+)/);
+          if (short) return short[1];
+          return s.split(/[?&]/)[0];
+        }
+      };
+    }
+  </script>
+</body>
+</html>

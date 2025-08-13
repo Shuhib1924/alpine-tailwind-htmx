@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <title>Simplified Video Loader Tracker</title>
+</head>
+<body>
+  <div 
+    x-data="{
+      links: ['rCP983diVSc', 'Rh0HtyKPvQE', 'UE6J-XG6I4M', '4F1dbot6a8A', 'mjoBhtbt4dE', 'cpGjqzvtqd4', 'Klqki4fOA84', 'pS58cwonOFQ', '41MpTzNZE9A', 'RJ32px6w5S4', 'MUwzJDS-5Ek', 'lPaTqg1wawI&t'],
+      videoStates: [],
+      loadingCount: 0,
+      startedAll: false,
+      startAllVideos() {
+        this.videoStates = this.links.map(() => ({
+          loading: true,
+          loaded: false,
+          loadTime: null,
+          start: performance.now()
+        }));
+        this.loadingCount = this.links.length;
+        this.startedAll = true;
+      },
+      onLoaded(idx) {
+        if (this.videoStates[idx].loading) {
+          this.videoStates[idx].loading = false;
+          this.videoStates[idx].loaded = true;
+          this.videoStates[idx].loadTime = ((performance.now() - this.videoStates[idx].start) / 1000).toFixed(2);
+          this.loadingCount--;
+        }
+      }
+    }"
+    x-init="startAllVideos()"
+    class="place-content-center gap-4 grid grid-cols-3 bg-gray-50 h-screen"
+  >
+
+    <!-- Stats Bar -->
+    <div class="flex justify-between items-center col-span-3 mb-2 px-4">
+      <div class="text-sm">
+        <span class="font-bold" x-text="loadingCount"></span> loading
+        |
+        <span class="font-bold" x-text="videoStates.filter(v => v.loaded).length"></span> loaded
+        <template x-if="videoStates.filter(v => v.loaded).length === links.length">
+          <span class="ml-4 font-bold text-green-600">All videos loaded!</span>
+        </template>
+      </div>
+    </div>
+
+    <!-- Video Cards -->
+    <template x-for="(link, idx) in links" :key="link">
+      <div class="relative flex flex-col bg-white shadow-lg border-4 border-green-400 rounded-xl w-11/12 aspect-video overflow-hidden">
+        <div class="top-1/2 absolute w-full aspect-9/16 -translate-y-1/2">
+          <iframe
+            :src="`https://www.youtube-nocookie.com/embed/${link}?autoplay=1&mute=1&playlist=${link}&loop=1&start=40&end=43&color=white&controls=0&modestbranding=0&playsinline=0&rel=0&enablejsapi=1`"
+            class="opacity-75 w-full h-full pointer-events-none"
+            frameborder="0"
+            allowfullscreen
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            @load="onLoaded(idx)"
+          ></iframe>
+          <!-- Loading Overlay -->
+          <div x-show="videoStates[idx].loading"
+               class="z-10 absolute inset-0 flex justify-center items-center bg-white/50">
+            <div class="flex flex-col items-center">
+              <svg class="mb-2 w-7 h-7 text-blue-500 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10"
+                  stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v8z"/>
+              </svg>
+              <span class="font-semibold text-blue-500 text-xs">Loading…</span>
+            </div>
+          </div>
+        </div>
+        <!-- Load Time Info -->
+        <div class="bottom-1 left-2 z-20 absolute bg-white shadow px-2 py-1 rounded text-gray-700 text-xs"
+             x-show="videoStates[idx].loaded">
+          Loaded in <span class="font-bold" x-text="videoStates[idx].loadTime"></span>s
+        </div>
+      </div>
+    </template>
+  </div>
+</body>
+</html>

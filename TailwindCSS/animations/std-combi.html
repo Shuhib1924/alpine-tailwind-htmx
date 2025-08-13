@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tailwind CSS Utility-Only Animations</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Header -->
+    <header class="mx-auto px-4 py-8 container">
+        <div class="text-center">
+            <h1 class="mb-4 font-bold text-slate-800 text-4xl md:text-6xl">
+                <span class="inline-block hover:animate-bounce cursor-pointer">🎨</span>
+                Tailwind Utility Animations
+                <span class="inline-block hover:animate-spin cursor-pointer">⚡</span>
+            </h1>
+            <p class="mx-auto max-w-3xl text-slate-600 text-xl">
+                Discover what's possible with <strong>pure Tailwind CSS utilities</strong> - no custom keyframes needed!
+            </p>
+        </div>
+    </header>
+
+    <main class="space-y-16 mx-auto px-4 pb-16 container">
+
+        <!-- Built-in Animations Section -->
+        <section class="bg-white shadow-lg p-8 rounded-2xl">
+            <h2 class="mb-6 font-bold text-slate-800 text-3xl text-center">Built-in Animations</h2>
+            <p class="mb-8 text-slate-600 text-center">These animations work immediately with utility classes</p>
+            
+            <div class="gap-8 grid grid-cols-2 md:grid-cols-4 text-center">
+                <div class="space-y-4">
+                    <div class="flex justify-center items-center bg-blue-500 mx-auto rounded-full w-16 h-16 text-white text-2xl animate-bounce">🏀</div>
+                    <h3 class="font-semibold text-slate-700">animate-bounce</h3>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">animate-bounce</code>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-center items-center bg-green-500 mx-auto rounded-full w-16 h-16 text-white text-2xl animate-spin">⚙️</div>
+                    <h3 class="font-semibold text-slate-700">animate-spin</h3>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">animate-spin</code>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-center items-center bg-purple-500 mx-auto rounded-full w-16 h-16 text-white text-2xl animate-pulse">💜</div>
+                    <h3 class="font-semibold text-slate-700">animate-pulse</h3>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">animate-pulse</code>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-center items-center bg-pink-500 mx-auto rounded-full w-16 h-16 text-white text-2xl animate-ping">📡</div>
+                    <h3 class="font-semibold text-slate-700">animate-ping</h3>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">animate-ping</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hover Transform Effects -->
+        <section class="bg-white shadow-lg p-8 rounded-2xl">
+            <h2 class="mb-6 font-bold text-slate-800 text-3xl text-center">Hover Transform Effects</h2>
+            <p class="mb-8 text-slate-600 text-center">Interactive transforms triggered on hover</p>
+            
+            <div class="gap-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+                <!-- Scale Effect -->
+                <div class="bg-gradient-to-br from-blue-400 to-blue-600 hover:shadow-xl p-6 rounded-lg text-white text-center hover:scale-110 transition-transform duration-300 cursor-pointer">
+                    <div class="mb-2 text-3xl">📈</div>
+                    <h3 class="mb-2 font-semibold">Scale Up</h3>
+                    <code class="bg-blue-800 px-2 py-1 rounded text-xs">hover:scale-110</code>
+                </div>
+                
+                <!-- Rotate Effect -->
+                <div class="bg-gradient-to-br from-green-400 to-green-600 hover:shadow-xl p-6 rounded-lg text-white text-center hover:rotate-12 transition-transform duration-500 cursor-pointer">
+                    <div class="mb-2 text-3xl">🔄</div>
+                    <h3 class="mb-2 font-semibold">Rotate</h3>
+                    <code class="bg-green-800 px-2 py-1 rounded text-xs">hover:rotate-12</code>
+                </div>
+                
+                <!-- Translate Effect -->
+                <div class="bg-gradient-to-br from-purple-400 to-purple-600 hover:shadow-xl p-6 rounded-lg text-white text-center transition-transform hover:-translate-y-2 duration-300 cursor-pointer">
+                    <div class="mb-2 text-3xl">⬆️</div>
+                    <h3 class="mb-2 font-semibold">Move Up</h3>
+                    <code class="bg-purple-800 px-2 py-1 rounded text-xs">hover:-translate-y-2</code>
+                </div>
+                
+                <!-- Skew Effect -->
+                <div class="bg-gradient-to-br from-pink-400 to-pink-600 hover:shadow-xl p-6 rounded-lg text-white text-center hover:skew-y-3 transition-transform duration-300 cursor-pointer">
+                    <div class="mb-2 text-3xl">📐</div>
+                    <h3 class="mb-2 font-semibold">Skew</h3>
+                    <code class="bg-pink-800 px-2 py-1 rounded text-xs">hover:skew-y-3</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- Opacity and Color Transitions -->
+        <section class="bg-white shadow-lg p-8 rounded-2xl">
+            <h2 class="mb-6 font-bold text-slate-800 text-3xl text-center">Opacity & Color Transitions</h2>
+            <p class="mb-8 text-slate-600 text-center">Smooth color and opacity changes</p>
+            
+            <div class="gap-6 grid grid-cols-1 md:grid-cols-3">
+                <!-- Opacity Fade -->
+                <div class="group">
+                    <div class="flex justify-center items-center bg-slate-200 p-6 rounded-lg h-32 cursor-pointer">
+                        <div class="group-hover:opacity-30 text-4xl transition-opacity duration-500">👻</div>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <h3 class="font-semibold text-slate-700">Opacity Fade</h3>
+                        <code class="bg-slate-100 px-2 py-1 rounded text-sm">group-hover:opacity-30</code>
+                    </div>
+                </div>
+                
+                <!-- Background Color Change -->
+                <div class="flex justify-center items-center bg-yellow-400 hover:bg-red-500 p-6 rounded-lg h-32 transition-colors duration-500 cursor-pointer">
+                    <div class="text-4xl">🎨</div>
+                </div>
+                <div class="text-center">
+                    <h3 class="font-semibold text-slate-700">Background Color</h3>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">hover:bg-red-500</code>
+                </div>
+                
+                <!-- Text Color Change -->
+                <div class="flex justify-center items-center bg-slate-100 p-6 rounded-lg h-32 cursor-pointer">
+                    <div class="text-blue-500 hover:text-green-500 text-4xl transition-colors duration-300">💬</div>
+                </div>
+                <div class="text-center">
+                    <h3 class="font-semibold text-slate-700">Text Color</h3>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">hover:text-green-500</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- Focus States -->
+        <section class="bg-white shadow-lg p-8 rounded-2xl">
+            <h2 class="mb-6 font-bold text-slate-800 text-3xl text-center">Focus States</h2>
+            <p class="mb-8 text-slate-600 text-center">Interactive elements with focus effects</p>
+            
+            <div class="space-y-4 mx-auto max-w-2xl">
+                <input 
+                    type="text" 
+                    placeholder="Focus me for scale effect"
+                    class="focus:shadow-lg px-4 py-3 border-2 border-slate-200 focus:border-blue-500 rounded-lg focus:outline-none w-full focus:scale-105 transition-all duration-300"
+                >
+                
+                <input 
+                    type="text" 
+                    placeholder="Focus me for color change"
+                    class="focus:bg-purple-50 px-4 py-3 border-2 border-slate-200 focus:border-purple-500 rounded-lg focus:outline-none w-full transition-all duration-300"
+                >
+                
+                <button class="bg-blue-500 focus:bg-blue-600 focus:shadow-xl px-6 py-3 rounded-lg focus:outline-none w-full text-white focus:scale-110 transition-all duration-300">
+                    Focus me with Tab key
+                </button>
+            </div>
+            
+            <div class="space-y-2 mt-6 text-center">
+                <p class="text-slate-600 text-sm">Try tabbing through these elements!</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">focus:scale-105</code>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">focus:border-blue-500</code>
+                    <code class="bg-slate-100 px-2 py-1 rounded text-sm">focus:bg-purple-50</code>
+                </div>
+            </div>
+        </section>
+
+        <!-- Complex Combinations -->
+        <section class="bg-white shadow-lg p-8 rounded-2xl">
+            <h2 class="mb-6 font-bold text-slate-800 text-3xl text-center">Complex Combinations</h2>
+            <p class="mb-8 text-slate-600 text-center">Multiple utility effects combined</p>
+            
+            <div class="gap-8 grid grid-cols-1 md:grid-cols-2">
+                <!-- Card with multiple effects -->
+                <div class="group bg-gradient-to-br from-indigo-400 to-purple-500 hover:shadow-2xl p-6 rounded-xl hover:rotate-1 hover:scale-105 transition-all duration-500 cursor-pointer">
+                    <div class="text-white">
+                        <div class="mb-3 text-3xl group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300">🚀</div>
+                        <h3 class="mb-2 font-bold group-hover:text-yellow-300 text-xl transition-colors duration-300">Multi-Effect Card</h3>
+                        <p class="group-hover:opacity-80 text-indigo-100 transition-opacity duration-300">Hover for scale + rotate + shadow + color changes!</p>
+                    </div>
+                </div>
+                
+                <!-- Interactive Button -->
+                <div class="flex justify-center items-center">
+                    <button class="group bg-gradient-to-r from-pink-500 hover:from-pink-600 to-rose-500 hover:to-rose-600 hover:shadow-xl px-8 py-4 rounded-full focus:outline-none focus:ring-4 focus:ring-pink-300 font-semibold text-white text-lg hover:scale-110 active:scale-95 transition-all duration-300">
+                        <span class="inline-block mr-2 group-hover:rotate-12 transition-transform duration-200">✨</span>
+                        Magic Button
+                        <span class="inline-block ml-2 group-hover:-rotate-12 transition-transform duration-200">✨</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Limitations Section -->
+        <section class="bg-gradient-to-br from-red-50 to-orange-50 p-8 border-2 border-red-200 rounded-2xl">
+            <h2 class="mb-6 font-bold text-red-800 text-3xl text-center">⚠️ What Requires Custom Keyframes</h2>
+            
+            <div class="gap-8 grid grid-cols-1 md:grid-cols-2">
+                <div>
+                    <h3 class="mb-4 font-semibold text-green-700 text-xl">✅ Possible with Utilities</h3>
+                    <ul class="space-y-2 text-green-600">
+                        <li>• Built-in animations (bounce, spin, pulse, ping)</li>
+                        <li>• Hover/focus transforms (scale, rotate, translate, skew)</li>
+                        <li>• Opacity transitions</li>
+                        <li>• Color changes (background, text, border)</li>
+                        <li>• Shadow effects</li>
+                        <li>• Simple state-based animations</li>
+                        <li>• Transition timing and delays</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="mb-4 font-semibold text-red-700 text-xl">❌ Needs Custom Keyframes</h3>
+                    <ul class="space-y-2 text-red-600">
+                        <li>• Complex motion paths</li>
+                        <li>• Multi-step animations (0%, 25%, 50%, 100%)</li>
+                        <li>• Custom bounce/spring effects</li>
+                        <li>• Shake/wiggle animations</li>
+                        <li>• Morphing shapes</li>
+                        <li>• Custom easing curves</li>
+                        <li>• Sequential property changes</li>
+                        <li>• Looping animations with complex timing</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="bg-white mt-8 p-6 border border-orange-200 rounded-xl">
+                <h4 class="mb-3 font-semibold text-slate-800">💡 Pro Tip</h4>
+                <p class="text-slate-600">
+                    Tailwind utilities are perfect for <strong>state-based animations</strong> (hover, focus, active) and simple continuous effects. 
+                    For complex, multi-step animations, you'll need to extend Tailwind with custom keyframes using the @theme directive or configuration file.
+                </p>
+            </div>
+        </section>
+
+        <!-- Live Playground -->
+        <section class="bg-white shadow-lg p-8 rounded-2xl">
+            <h2 class="mb-6 font-bold text-slate-800 text-3xl text-center">🎮 Interactive Playground</h2>
+            <p class="mb-8 text-slate-600 text-center">Try different combinations of effects!</p>
+            
+            <div class="mx-auto max-w-4xl">
+                <div class="gap-4 grid grid-cols-2 md:grid-cols-4 mb-8">
+                    <!-- Hover + Bounce -->
+                    <div class="bg-blue-100 hover:bg-blue-200 p-4 rounded-lg text-center transition-all hover:animate-bounce duration-300 cursor-pointer">
+                        <div class="mb-2 text-2xl">🎾</div>
+                        <p class="font-medium text-sm">Hover + Bounce</p>
+                    </div>
+                    
+                    <!-- Scale + Spin -->
+                    <div class="bg-green-100 p-4 rounded-lg text-center hover:scale-125 transition-all duration-500 cursor-pointer">
+                        <div class="mb-2 text-2xl transition-transform hover:animate-spin duration-1000">⚙️</div>
+                        <p class="font-medium text-sm">Scale + Spin</p>
+                    </div>
+                    
+                    <!-- Pulse + Color -->
+                    <div class="bg-purple-100 hover:bg-purple-300 p-4 rounded-lg text-center transition-all hover:animate-pulse duration-300 cursor-pointer">
+                        <div class="mb-2 text-2xl">💎</div>
+                        <p class="font-medium text-sm">Pulse + Color</p>
+                    </div>
+                    
+                    <!-- Translate + Rotate -->
+                    <div class="bg-pink-100 p-4 rounded-lg text-center hover:rotate-6 transition-all hover:-translate-y-3 duration-500 cursor-pointer">
+                        <div class="mb-2 text-2xl">🎪</div>
+                        <p class="font-medium text-sm">Move + Rotate</p>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <p class="mb-4 text-slate-600">All effects above use only Tailwind utility classes!</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <code class="bg-slate-100 px-2 py-1 rounded text-sm">hover:animate-bounce</code>
+                        <code class="bg-slate-100 px-2 py-1 rounded text-sm">hover:scale-125</code>
+                        <code class="bg-slate-100 px-2 py-1 rounded text-sm">hover:animate-pulse</code>
+                        <code class="bg-slate-100 px-2 py-1 rounded text-sm">hover:-translate-y-3</code>
+                        <code class="bg-slate-100 px-2 py-1 rounded text-sm">hover:rotate-6</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 py-8 text-white">
+        <div class="mx-auto px-4 text-center container">
+            <p class="mb-4">
+                <span class="inline-block mr-2 hover:animate-spin cursor-pointer">⚡</span>
+                Built with pure Tailwind CSS utilities
+                <span class="inline-block ml-2 hover:animate-bounce cursor-pointer">✨</span>
+            </p>
+            <p class="text-slate-400 text-sm">No custom CSS keyframes were used in the making of this page!</p>
+        </div>
+    </footer>
+</body>
+</html>
+

@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced YouTube Video Loader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        .timeline-event {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .video-container iframe,
+        .video-container .player-div {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 p-8 text-white">
+    <div x-data="videoLoader()" x-init="init()" x-cloak>
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="mb-4 font-bold text-3xl">Enhanced YouTube Video Loader</h1>
+            
+            <!-- Controls -->
+            <div class="flex items-center gap-6 mb-4">
+                <div class="flex items-center gap-2">
+                    <label class="text-sm">Concurrent Loading:</label>
+                    <select x-model.number="maxConcurrent" @change="updateConcurrentLimit()" 
+                            class="bg-gray-800 px-3 py-1 border border-gray-700 rounded text-sm">
+                        <option value="1">1 Video</option>
+                        <option value="2">2 Videos</option>
+                        <option value="3">3 Videos</option>
+                        <option value="4">4 Videos</option>
+                    </select>
+                </div>
+                
+                <button @click="reloadAll()" 
+                        class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded font-medium text-sm transition">
+                    Reload All Videos
+                </button>
+                
+                <div class="text-sm">
+                    <span class="text-gray-400">Status:</span>
+                    <span x-text="getStatusText()" class="ml-2"></span>
+                </div>
+            </div>
+            
+            <!-- Global Metrics -->
+            <div class="gap-4 grid grid-cols-4 text-sm">
+                <div class="bg-gray-800 p-3 rounded">
+                    <div class="text-gray-400">Total Load Time</div>
+                    <div class="font-mono text-xl" x-text="getTotalLoadTime()"></div>
+                </div>
+                <div class="bg-gray-800 p-3 rounded">
+                    <div class="text-gray-400">Videos Loaded</div>
+                    <div class="font-mono text-xl" x-text="getLoadedCount() + '/' + videos.length"></div>
+                </div>
+                <div class="bg-gray-800 p-3 rounded">
+                    <div class="text-gray-400">Currently Loading</div>
+                    <div class="font-mono text-xl" x-text="activeLoads.size"></div>
+                </div>
+                <div class="bg-gray-800 p-3 rounded">
+                    <div class="text-gray-400">Failed Loads</div>
+                    <div class="font-mono text-xl" x-text="getFailedCount()"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Grid -->
+        <div class="gap-6 grid grid-cols-2 mb-8">
+            <template x-for="video in videos" :key="video.id">
+                <div class="relative pointer-events-none">
+                    <!-- Video Container -->
+                    <div class="bg-gray-800 rounded-lg overflow-hidden video-container"
+                         :class="{'ring-4 ring-green-500': video.state === 'ready', 
+                                  'ring-4 ring-red-500': video.state === 'error',
+                                  'ring-4 ring-yellow-500': video.state === 'buffering'}">
+                        
+                        <!-- Player Container -->
+                        <div :id="'player-' + video.id" class="player-div"></div>
+                        
+                        <!-- Loading Overlay -->
+                        <div x-show="video.state === 'loading' || video.state === 'pending'" 
+                             class="z-10 absolute inset-0 flex justify-center items-center bg-black bg-opacity-75">
+                            <div class="text-center">
+                                <div class="mx-auto mb-3 spinner"></div>
+                                <div class="text-sm" x-text="video.state === 'pending' ? 'Queued' : 'Loading...'"></div>
+                                <div class="mt-1 text-gray-400 text-xs" x-text="video.loadTime + 'ms'"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Error Overlay -->
+                        <div x-show="video.state === 'error'" 
+                             class="z-10 absolute inset-0 flex justify-center items-center bg-red-900 bg-opacity-75">
+                            <div class="text-center">
+                                <svg class="mx-auto mb-3 w-12 h-12 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                          d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div class="text-sm">Failed to Load</div>
+                                <div class="mt-1 text-gray-300 text-xs" x-text="video.errorMessage"></div>
+                                <button @click="retryVideo(video)" 
+                                        class="bg-red-700 hover:bg-red-800 mt-2 px-3 py-1 rounded text-xs">
+                                    Retry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Video Info -->
+                    <div class="mt-3 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium" x-text="'Video ' + (videos.indexOf(video) + 1)"></span>
+                            <span class="px-2 py-1 rounded text-xs"
+                                  :class="getStateClass(video.state)" 
+                                  x-text="video.state.toUpperCase()"></span>
+                        </div>
+                        <div class="mt-1 font-mono text-gray-400 text-xs">
+                            <div>ID: <span x-text="video.videoId"></span></div>
+                            <div>Load: <span x-text="video.loadTime + 'ms'"></span></div>
+                            <div x-show="video.metrics.firstFrame">First Frame: <span x-text="video.metrics.firstFrame + 'ms'"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Performance Timeline -->
+        <div class="bg-gray-800 p-6 rounded-lg">
+            <h2 class="mb-4 font-bold text-xl">Performance Timeline</h2>
+            
+            <!-- Timeline Legend -->
+            <div class="flex gap-4 mb-4 text-xs">
+                <div class="flex items-center gap-1">
+                    <div class="bg-blue-500 rounded w-3 h-3"></div>
+                    <span>API Ready</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <div class="bg-green-500 rounded w-3 h-3"></div>
+                    <span>Player Ready</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <div class="bg-yellow-500 rounded w-3 h-3"></div>
+                    <span>Buffering</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <div class="bg-purple-500 rounded w-3 h-3"></div>
+                    <span>Playing</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <div class="bg-red-500 rounded w-3 h-3"></div>
+                    <span>Error</span>
+                </div>
+            </div>
+            
+            <!-- Timeline Events -->
+            <div class="space-y-1 max-h-64 overflow-y-auto">
+                <template x-for="event in timelineEvents" :key="event.id">
+                    <div class="flex items-center gap-3 bg-gray-900 px-3 py-2 rounded text-xs timeline-event">
+                        <div class="w-16 font-mono text-gray-400" x-text="event.time + 'ms'"></div>
+                        <div class="rounded w-3 h-3" :class="getEventColor(event.type)"></div>
+                        <div class="flex-1">
+                            <span class="font-medium" x-text="event.type"></span>
+                            <span class="ml-2 text-gray-400" x-text="event.description"></span>
+                        </div>
+                    </div>
+                </template>
+                <div x-show="timelineEvents.length === 0" class="py-8 text-gray-500 text-center">
+                    No events recorded yet
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load YouTube IFrame API
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // Alpine.js Component
+        function videoLoader() {
+            return {
+                videos: [
+                    {
+                        id: 'video1',
+                        videoId: 'rCP983diVSc',
+                        state: 'pending',
+                        player: null,
+                        loadTime: 0,
+                        startTime: 0,
+                        errorMessage: '',
+                        metrics: {
+                            apiReady: 0,
+                            playerReady: 0,
+                            firstFrame: 0,
+                            bufferingStart: 0,
+                            bufferingEnd: 0
+                        }
+                    },
+                    {
+                        id: 'video2',
+                        videoId: 'Rh0HtyKPvQE',
+                        state: 'pending',
+                        player: null,
+                        loadTime: 0,
+                        startTime: 0,
+                        errorMessage: '',
+                        metrics: {
+                            apiReady: 0,
+                            playerReady: 0,
+                            firstFrame: 0,
+                            bufferingStart: 0,
+                            bufferingEnd: 0
+                        }
+                    },
+                    {
+                        id: 'video3',
+                        videoId: 'Z5YwFH-21lg',
+                        state: 'pending',
+                        player: null,
+                        loadTime: 0,
+                        startTime: 0,
+                        errorMessage: '',
+                        metrics: {
+                            apiReady: 0,
+                            playerReady: 0,
+                            firstFrame: 0,
+                            bufferingStart: 0,
+                            bufferingEnd: 0
+                        }
+                    },
+                    {
+                        id: 'video4',
+                        videoId: '4F1dbot6a8A',
+                        state: 'pending',
+                        player: null,
+                        loadTime: 0,
+                        startTime: 0,
+                        errorMessage: '',
+                        metrics: {
+                            apiReady: 0,
+                            playerReady: 0,
+                            firstFrame: 0,
+                            bufferingStart: 0,
+                            bufferingEnd: 0
+                        }
+                    }
+                ],
+                maxConcurrent: 2,
+                activeLoads: new Set(),
+                loadQueue: [],
+                timelineEvents: [],
+                globalStartTime: 0,
+                apiReady: false,
+
+                init() {
+                    // Set up YouTube API ready callback
+                    window.onYouTubeIframeAPIReady = () => {
+                        this.apiReady = true;
+                        this.addTimelineEvent('API Ready', 'YouTube IFrame API loaded', 'api');
+                        this.startLoading();
+                    };
+
+                    // Start tracking time
+                    this.globalStartTime = performance.now();
+                },
+
+                startLoading() {
+                    if (!this.apiReady) return;
+                    
+                    // Reset and queue all videos
+                    this.loadQueue = [...this.videos];
+                    this.processQueue();
+                },
+
+                processQueue() {
+                    while (this.activeLoads.size < this.maxConcurrent && this.loadQueue.length > 0) {
+                        const video = this.loadQueue.shift();
+                        this.loadVideo(video);
+                    }
+                },
+
+                loadVideo(video) {
+                    video.state = 'loading';
+                    video.startTime = performance.now();
+                    this.activeLoads.add(video.id);
+                    
+                    this.addTimelineEvent('Load Start', `Video ${this.videos.indexOf(video) + 1} starting load`, 'load');
+
+                    // Create YouTube player
+                    video.player = new YT.Player('player-' + video.id, {
+                        height: '100%',
+                        width: '100%',
+                        videoId: video.videoId,
+                        playerVars: {
+                            'autoplay': 1,
+                            'controls': 1,
+                            'loop': 1,
+                            'playlist': video.videoId,
+                            'start': 10,
+                            'end': 30,
+                            'mute': 1, // Mute for autoplay to work
+                            'rel': 0,
+                            'modestbranding': 1
+                        },
+                        events: {
+                            'onReady': (event) => this.onPlayerReady(event, video),
+                            'onStateChange': (event) => this.onPlayerStateChange(event, video),
+                            'onError': (event) => this.onPlayerError(event, video)
+                        }
+                    });
+                },
+
+                onPlayerReady(event, video) {
+                    const loadTime = Math.round(performance.now() - video.startTime);
+                    video.loadTime = loadTime;
+                    video.metrics.playerReady = loadTime;
+                    video.state = 'ready';
+                    
+                    this.addTimelineEvent('Player Ready', `Video ${this.videos.indexOf(video) + 1} ready (${loadTime}ms)`, 'ready');
+                    
+                    // Remove from active loads and process queue
+                    this.activeLoads.delete(video.id);
+                    this.processQueue();
+                },
+
+                onPlayerStateChange(event, video) {
+                    const states = {
+                        [-1]: 'unstarted',
+                        [0]: 'ended',
+                        [1]: 'playing',
+                        [2]: 'paused',
+                        [3]: 'buffering',
+                        [5]: 'cued'
+                    };
+                    
+                    const stateName = states[event.data] || 'unknown';
+                    
+                    if (event.data === YT.PlayerState.BUFFERING) {
+                        video.state = 'buffering';
+                        video.metrics.bufferingStart = Math.round(performance.now() - video.startTime);
+                        this.addTimelineEvent('Buffering', `Video ${this.videos.indexOf(video) + 1} buffering`, 'buffering');
+                    } else if (event.data === YT.PlayerState.PLAYING) {
+                        if (!video.metrics.firstFrame) {
+                            video.metrics.firstFrame = Math.round(performance.now() - video.startTime);
+                            this.addTimelineEvent('First Frame', `Video ${this.videos.indexOf(video) + 1} playing (${video.metrics.firstFrame}ms)`, 'playing');
+                        }
+                        video.state = 'playing';
+                    } else if (event.data === YT.PlayerState.ENDED) {
+                        // Loop should handle this, but just in case
+                        event.target.playVideo();
+                    }
+                },
+
+                onPlayerError(event, video) {
+                    const errors = {
+                        2: 'Invalid video ID',
+                        5: 'HTML5 player error',
+                        100: 'Video not found',
+                        101: 'Video not embeddable',
+                        150: 'Video not embeddable'
+                    };
+                    
+                    video.state = 'error';
+                    video.errorMessage = errors[event.data] || 'Unknown error';
+                    
+                    this.addTimelineEvent('Error', `Video ${this.videos.indexOf(video) + 1}: ${video.errorMessage}`, 'error');
+                    
+                    // Remove from active loads and process queue
+                    this.activeLoads.delete(video.id);
+                    this.processQueue();
+                },
+
+                retryVideo(video) {
+                    // Reset video state
+                    video.state = 'pending';
+                    video.loadTime = 0;
+                    video.errorMessage = '';
+                    video.metrics = {
+                        apiReady: 0,
+                        playerReady: 0,
+                        firstFrame: 0,
+                        bufferingStart: 0,
+                        bufferingEnd: 0
+                    };
+                    
+                    // Destroy existing player if it exists
+                    if (video.player) {
+                        video.player.destroy();
+                        video.player = null;
+                    }
+                    
+                    // Add back to queue
+                    this.loadQueue.push(video);
+                    this.processQueue();
+                },
+
+                reloadAll() {
+                    // Clear all states
+                    this.timelineEvents = [];
+                    this.activeLoads.clear();
+                    this.loadQueue = [];
+                    this.globalStartTime = performance.now();
+                    
+                    // Reset all videos
+                    this.videos.forEach(video => {
+                        if (video.player) {
+                            video.player.destroy();
+                            video.player = null;
+                        }
+                        video.state = 'pending';
+                        video.loadTime = 0;
+                        video.errorMessage = '';
+                        video.metrics = {
+                            apiReady: 0,
+                            playerReady: 0,
+                            firstFrame: 0,
+                            bufferingStart: 0,
+                            bufferingEnd: 0
+                        };
+                    });
+                    
+                    // Start loading again
+                    this.startLoading();
+                },
+
+                updateConcurrentLimit() {
+                    // Process queue with new limit
+                    this.processQueue();
+                },
+
+                addTimelineEvent(type, description, category) {
+                    const time = Math.round(performance.now() - this.globalStartTime);
+                    this.timelineEvents.unshift({
+                        id: Date.now() + Math.random(),
+                        time: time,
+                        type: type,
+                        description: description,
+                        category: category
+                    });
+                },
+
+                getStatusText() {
+                    if (this.activeLoads.size > 0) {
+                        return `Loading ${this.activeLoads.size} video${this.activeLoads.size > 1 ? 's' : ''}...`;
+                    } else if (this.getLoadedCount() === this.videos.length) {
+                        return 'All videos loaded successfully';
+                    } else if (this.loadQueue.length > 0) {
+                        return `${this.loadQueue.length} video${this.loadQueue.length > 1 ? 's' : ''} in queue`;
+                    } else {
+                        return 'Ready';
+                    }
+                },
+
+                getTotalLoadTime() {
+                    const maxTime = Math.max(...this.videos.map(v => v.loadTime || 0));
+                    return maxTime ? maxTime + 'ms' : '0ms';
+                },
+
+                getLoadedCount() {
+                    return this.videos.filter(v => v.state === 'ready' || v.state === 'playing').length;
+                },
+
+                getFailedCount() {
+                    return this.videos.filter(v => v.state === 'error').length;
+                },
+
+                getStateClass(state) {
+                    const classes = {
+                        'pending': 'bg-gray-700 text-gray-300',
+                        'loading': 'bg-blue-700 text-blue-100',
+                        'ready': 'bg-green-700 text-green-100',
+                        'playing': 'bg-purple-700 text-purple-100',
+                        'buffering': 'bg-yellow-700 text-yellow-100',
+                        'error': 'bg-red-700 text-red-100'
+                    };
+                    return classes[state] || 'bg-gray-700 text-gray-300';
+                },
+
+                getEventColor(type) {
+                    const colors = {
+                        'API Ready': 'bg-blue-500',
+                        'Load Start': 'bg-blue-400',
+                        'Player Ready': 'bg-green-500',
+                        'First Frame': 'bg-purple-500',
+                        'Buffering': 'bg-yellow-500',
+                        'Error': 'bg-red-500'
+                    };
+                    return colors[type] || 'bg-gray-500';
+                }
+            };
+        }
+    </script>
+</body>
+</html>
+

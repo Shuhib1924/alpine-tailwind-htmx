@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <!-- Performance hints -->
+  <link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin>
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+  <link rel="preconnect" href="https://i9.ytimg.com" crossorigin>
+  <link rel="preconnect" href="https://www.google.com" crossorigin>
+
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <title>Optimized YouTube Loader (12 videos)</title>
+</head>
+<body>
+  <div
+    x-data="videoGrid()"
+    x-init="startAllVideos()"
+    class="place-content-center gap-4 grid grid-cols-3 bg-gray-50 h-screen"
+  >
+    <!-- Stats + Controls -->
+    <div class="flex justify-between items-center col-span-3 mb-2 px-4">
+      <div class="text-sm">
+        <span class="font-bold" x-text="activeLoading"></span> loading
+        |
+        <span class="font-bold" x-text="videoStates.filter(v => v.loaded).length"></span> loaded
+        <template x-if="videoStates.filter(v => v.loaded).length === links.length">
+          <span class="ml-4 font-bold text-green-600">All videos loaded!</span>
+        </template>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="text-gray-600 text-xs">Concurrency:</label>
+        <select
+          class="px-2 py-1 border rounded text-sm"
+          x-model.number="maxConcurrent"
+          @change="applyNewConcurrency()"
+        >
+          <option :value="1">1</option>
+          <option :value="2">2</option>
+          <option :value="3">3</option>
+          <option :value="4">4</option>
+        </select>
+
+        <button
+          class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-white text-sm"
+          @click="reloadAll()"
+          title="Reload all videos and re-measure times"
+        >
+          Reload all
+        </button>
+
+        <button
+          class="hover:bg-gray-100 px-3 py-1 border border-gray-300 rounded text-gray-700 text-sm"
+          @click="clearHistory()"
+          title="Clear timing history"
+        >
+          Clear history
+        </button>
+      </div>
+    </div>
+
+    <!-- Video Cards -->
+    <template x-for="(link, idx) in links" :key="idx">
+      <div class="relative flex flex-col bg-white shadow-lg border-4 border-green-400 rounded-xl w-11/12 aspect-video overflow-hidden">
+        <!-- Per-card reload -->
+        <button
+          class="top-2 right-2 z-30 absolute bg-white/90 hover:bg-white px-2 py-0.5 border border-gray-300 rounded text-gray-700 text-xs"
+          @click.stop="reloadOne(idx)"
+          title="Reload this video"
+        >
+          ↻ Reload
+        </button>
+
+        <div class="top-1/2 absolute w-full aspect-9/16 -translate-y-1/2">
+          <iframe
+            :src="videoStates[idx]?.src || 'about:blank'"
+            class="opacity-75 w-full h-full pointer-events-none"
+            frameborder="0"
+            allowfullscreen
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            @load="onLoaded(idx)"
+          ></iframe>
+
+          <!-- Loading Overlay -->
+          <div
+            x-show="videoStates[idx].loading"
+            class="z-10 absolute inset-0 flex justify-center items-center bg-white/50"
+          >
+            <div class="flex flex-col items-center">
+              <svg class="mb-2 w-7 h-7 text-blue-500 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+              </svg>
+              <span class="font-semibold text-blue-500 text-xs">Loading…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timing Info -->
+        <div
+          class="bottom-1 left-2 z-20 absolute space-x-1 bg-white shadow px-2 py-1 rounded text-gray-700 text-xs"
+          x-show="videoStates[idx].times.length > 0"
+        >
+          <span>Loaded in</span>
+          <span class="font-bold" x-text="latest(videoStates[idx])"></span><span>s</span>
+          <template x-if="videoStates[idx].times.length > 1">
+            <span :class="deltaClass(videoStates[idx])">
+              (Δ <span x-text="delta(videoStates[idx]).toFixed(2)"></span>s vs prev
+              <span x-text="prev(videoStates[idx])"></span>s)
+            </span>
+          </template>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <script>
+    function videoGrid() {
+      // Toggle this for privacy vs speed
+      const preferNoCookie = true;
+      const HOST = preferNoCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+
+      // Auto-pick concurrency: 2 on small screens, 3 on larger
+      const defaultConcurrency = window.matchMedia('(max-width: 768px)').matches ? 2 : 3;
+
+      return {
+        // NOTE: fixed last ID (removed trailing “&t”)
+        links: [
+          'rCP983diVSc','Rh0HtyKPvQE','UE6J-XG6I4M','4F1dbot6a8A','mjoBhtbt4dE','cpGjqzvtqd4',
+          'Klqki4fOA84','pS58cwonOFQ','41MpTzNZE9A','RJ32px6w5S4','MUwzJDS-5Ek','lPaTqg1wawI'
+        ],
+
+        videoStates: [],
+        queue: [],
+        activeLoading: 0,
+        maxConcurrent: defaultConcurrency,
+        startedAll: false,
+
+        startAllVideos() {
+          // Initialize state (keep a timings history per video)
+          this.videoStates = this.links.map(l => ({
+            id: this.normalizeId(l),
+            src: '',
+            loading: false,
+            loaded: false,
+            start: null,
+            loadTime: null, // number (seconds)
+            times: []       // history of load times (numbers)
+          }));
+
+          // Fill queue and kick off initial batch
+          this.queue = this.videoStates.map((_, i) => i);
+          this.startedAll = true;
+
+          const firstBatch = Math.min(this.maxConcurrent, this.queue.length);
+          for (let i = 0; i < firstBatch; i++) this.startNext();
+        },
+
+        applyNewConcurrency() {
+          this.fillSlots();
+        },
+
+        fillSlots() {
+          while (this.activeLoading < this.maxConcurrent && this.queue.length) {
+            this.startNext();
+          }
+        },
+
+        startNext() {
+          if (this.activeLoading >= this.maxConcurrent) return;
+          const idx = this.queue.shift();
+          if (idx === undefined) return;
+
+          const st = this.videoStates[idx];
+          if (st.loaded || st.loading) return;
+
+          // Stagger slightly to avoid bursts
+          setTimeout(() => {
+            st.start = performance.now();
+            st.loading = true;
+            st.src = this.buildSrc(st.id);
+            this.activeLoading++;
+          }, 20);
+        },
+
+        onLoaded(idx) {
+          const st = this.videoStates[idx];
+          // Ignore stray loads (e.g., about:blank cancellations)
+          if (!st.loading) return;
+
+          const secs = (performance.now() - st.start) / 1000;
+          st.loading = false;
+          st.loaded = true;
+          st.loadTime = secs;
+          st.times.push(secs);
+
+          // Free a slot and continue
+          this.activeLoading = Math.max(0, this.activeLoading - 1);
+          setTimeout(() => this.fillSlots(), 0);
+        },
+
+        reloadAll() {
+          // Cancel all in-flight loads, keep history, re-queue everything
+          this.videoStates.forEach(st => {
+            if (st.loading) {
+              // reduce active counter for canceled in-flight loads
+            }
+            st.src = 'about:blank';
+            st.loading = false;
+            st.loaded = false;
+            st.start = null;
+            st.loadTime = null;
+          });
+          this.activeLoading = 0;
+          this.queue = this.videoStates.map((_, i) => i);
+
+          // Allow about:blank to settle before restarting loads
+          setTimeout(() => this.fillSlots(), 80);
+        },
+
+        reloadOne(idx) {
+          const st = this.videoStates[idx];
+          const wasLoading = st.loading;
+
+          // Cancel this iframe and re-queue it
+          st.src = 'about:blank';
+          st.loading = false;
+          st.loaded = false;
+          st.start = null;
+          st.loadTime = null;
+
+          if (wasLoading) this.activeLoading = Math.max(0, this.activeLoading - 1);
+
+          // Put this item at the front of the queue for immediate retry
+          this.queue = [idx, ...this.queue.filter(i => i !== idx)];
+          setTimeout(() => this.fillSlots(), 40);
+        },
+
+        clearHistory() {
+          this.videoStates.forEach(st => st.times = []);
+        },
+
+        // UI helpers for timing/deltas
+        latest(st) {
+          const t = st.times.at(-1);
+          return t != null ? t.toFixed(2) : '0.00';
+        },
+        prev(st) {
+          const t = st.times.length > 1 ? st.times[st.times.length - 2] : null;
+          return t != null ? t.toFixed(2) : '—';
+        },
+        delta(st) {
+          if (st.times.length < 2) return 0;
+          const last = st.times[st.times.length - 1];
+          const prev = st.times[st.times.length - 2];
+          return last - prev; // + = slower, - = faster
+        },
+        deltaClass(st) {
+          const d = this.delta(st);
+          return d > 0.01 ? 'text-red-600'
+               : d < -0.01 ? 'text-green-600'
+               : 'text-gray-500';
+        },
+
+        buildSrc(id) {
+          // Keep payload minimal; add playsinline and disable extra UI
+          const params = new URLSearchParams({
+            autoplay: '1',
+            mute: '1',
+            playsinline: '1',
+            controls: '0',
+            rel: '0',
+            loop: '1',
+            playlist: id,
+            start: '40',
+            end: '43',
+            color: 'white',
+            iv_load_policy: '3',
+            cc_load_policy: '0',
+            disablekb: '1',
+            modestbranding: '1',
+            fs: '0'
+          }).toString();
+
+          return `${HOST}/embed/${id}?${params}`;
+        },
+
+        normalizeId(link) {
+          if (!link) return '';
+          const s = String(link).trim();
+
+          const vMatch = s.match(/[?&]v=([^&]+)/);
+          if (vMatch) return vMatch[1];
+
+          const short = s.match(/youtu\.be\/([^?&]+)/);
+          if (short) return short[1];
+
+          return s.split(/[?&]/)[0];
+        }
+      };
+    }
+  </script>
+</body>
+</html>

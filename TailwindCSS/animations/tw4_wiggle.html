@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
+        <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+        <title>Document</title>
+    </head>
+
+    <body>
+        <div class="text-red-500 animate-wiggle">test</div>
+        <style type="text/tailwindcss">
+            @theme {
+                --animate-wiggle: wiggle 1s ease-in-out infinite;
+
+                @keyframes wiggle {
+
+                    0%,
+                    100% {
+                        transform: rotate(-3deg);
+                    }
+
+                    50% {
+                        transform: rotate(3deg);
+                    }
+                }
+            }
+        </style>
+    </body>
+
+</html>
